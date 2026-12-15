@@ -193,6 +193,10 @@ pub struct Settings {
     pub language: String, // "en" or "vi"
     #[serde(default)]
     pub ai: Option<AISettings>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub window_opacity: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub text_color: Option<String>,
 }
 
 fn default_language() -> String {
@@ -208,6 +212,8 @@ impl Default for Settings {
             theme: "dark".to_string(),
             language: "en".to_string(),
             ai: None,
+            window_opacity: None,
+            text_color: None,
         }
     }
 }

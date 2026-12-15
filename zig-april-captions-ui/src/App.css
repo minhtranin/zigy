@@ -15,3 +15,14 @@ select option {
   background-color: white !important;
   color: #1f2937 !important;
 }
+
+/* Settings → Text Color overrides the theme's text colours everywhere. */
+.custom-text,
+.custom-text * {
+  color: var(--custom-text) !important;
+}
+
+.custom-text ::placeholder {
+  color: var(--custom-text) !important;
+  opacity: 0.6;
+}

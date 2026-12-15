@@ -49,6 +49,9 @@ export interface Translations {
   lightMode: string;
   darkMode: string;
   fontSize: string;
+  windowOpacity: string;
+  textColor: string;
+  themeDefault: string;
   data: string;
   export: string;
   exporting: string;
@@ -220,6 +223,9 @@ export const translations: Record<AppLanguage, Translations> = {
     lightMode: 'Light',
     darkMode: 'Dark',
     fontSize: 'Font Size',
+    windowOpacity: 'Background Opacity',
+    textColor: 'Text Color',
+    themeDefault: 'Default',
     data: 'Data',
     export: 'Export',
     exporting: 'Exporting...',
@@ -417,6 +423,9 @@ export const translations: Record<AppLanguage, Translations> = {
     lightMode: 'Sáng',
     darkMode: 'Tối',
     fontSize: 'Cỡ chữ',
+    windowOpacity: 'Độ trong suốt nền',
+    textColor: 'Màu chữ',
+    themeDefault: 'Mặc định',
     data: 'Dữ liệu',
     export: 'Xuất',
     exporting: 'Đang xuất...',

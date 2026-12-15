@@ -16,6 +16,8 @@ import { getTranslations } from './translations';
 import { generateMeetingGreeting } from './services/geminiService';
 import { ResizeHandles } from './components/ResizeHandles';
 import { getCurrentWindow } from '@tauri-apps/api/window';
+import { isLinux } from './platform';
+import { applySeeThroughStyles } from './seeThrough';
 import './App.css'; // Keep for global styles like scrollbar
 
 function App() {
@@ -70,6 +72,13 @@ function App() {
   // Simple mode state - shows only live transcription
   const [simpleMode, setSimpleMode] = useState(false);
   const [pinned, setPinned] = useState(false);
+
+  // The window is only transparent on Linux (tauri.linux.conf.json).
+  const bgAlpha = isLinux ? settings.window_opacity ?? 1 : 1;
+  const seeThrough = bgAlpha < 1;
+  useEffect(() => {
+    if (seeThrough) applySeeThroughStyles();
+  }, [seeThrough]);
 
   const togglePinned = async () => {
     const next = !pinned;
@@ -329,7 +338,10 @@ function App() {
   );
 
   return (
-    <div className="flex flex-col h-screen bg-gray-100 dark:bg-[#010409] text-gray-900 dark:text-[#E6EDF3]">
+    <div
+      className={`flex flex-col h-screen bg-gray-100 dark:bg-[#010409] text-gray-900 dark:text-[#E6EDF3] ${settings.text_color ? 'custom-text' : ''} ${seeThrough ? 'see-through' : ''}`}
+      style={{ '--bg-alpha': bgAlpha, '--custom-text': settings.text_color } as React.CSSProperties}
+    >
       <ResizeHandles />
       {/* Title Bar */}
       <TitleBar

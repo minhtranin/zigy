@@ -5,6 +5,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { Minus, Square, X, Maximize2, Loader2, Pin } from 'lucide-react';
 import { Translations } from '../translations';
 import { useUpdateCheck } from '../hooks/useUpdateCheck';
+import { isLinux, isMac } from '../platform';
 
 interface Props {
   activeTab: string;
@@ -15,9 +16,6 @@ interface Props {
   pinned: boolean;
   onTogglePinned: () => void;
 }
-
-const isMac = navigator.platform.toLowerCase().includes('mac');
-const isLinux = navigator.platform.toLowerCase().includes('linux');
 
 export function TitleBar({ activeTab, onTabChange, t, simpleMode, onToggleSimpleMode, pinned, onTogglePinned }: Props) {
   const update = useUpdateCheck();
