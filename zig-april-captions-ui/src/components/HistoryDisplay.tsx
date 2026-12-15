@@ -139,7 +139,7 @@ export function HistoryDisplay({
   return (
     <div className="bg-white dark:bg-[#0D1117] rounded-lg shadow-md p-3 flex flex-col h-full border border-gray-200 dark:border-[#30363D]">
       <div className="flex-shrink-0 pb-1 mb-1 border-b border-gray-200 dark:border-[#30363D] flex items-center justify-between">
-        <span className="text-[10px] font-medium text-gray-400 dark:text-[#7D8590] uppercase tracking-wider">
+        <span className="text-[10px] font-medium text-gray-500 dark:text-neutral-300 uppercase tracking-wider">
           {t.history} {wordCount > 0 && `(${wordCount} ${t.words})`}
         </span>
         {offlineTranslations && offlineTranslations.size > 0 && (
@@ -160,7 +160,7 @@ export function HistoryDisplay({
       </div>
       <div className="flex-1 overflow-y-auto min-h-0" ref={containerRef}>
         {lines.length > 0 ? (
-          <div className="text-gray-800 dark:text-[#E6EDF3]" style={{ fontSize: `${fontSize}px` }}>
+          <div className="text-gray-900 dark:text-white" style={{ fontSize: `${fontSize}px` }}>
             {lines.map((line, i) => {
               return (
                 <div key={i} className="group py-2 border-b border-gray-200 dark:border-[#30363D] last:border-b-0">
@@ -183,7 +183,7 @@ export function HistoryDisplay({
                     {onAddCommandToChat && (
                       <div className="flex items-center gap-2 flex-wrap transition-opacity duration-200 opacity-0 group-hover:opacity-100">
                         <button
-                          className="flex items-center gap-1 text-gray-600 hover:text-purple-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="flex items-center gap-1 text-gray-800 hover:text-purple-500 disabled:opacity-50 disabled:cursor-not-allowed"
                           title={t.clarify}
                           onClick={() => handleAskClick(i)}
                           disabled={!apiKey}
@@ -192,7 +192,7 @@ export function HistoryDisplay({
                           <span className="text-sm">{t.clarify}</span>
                         </button>
                         <button
-                          className="flex items-center gap-1 text-gray-600 hover:text-green-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="flex items-center gap-1 text-gray-800 hover:text-green-500 disabled:opacity-50 disabled:cursor-not-allowed"
                           title={t.answer}
                           onClick={() => handleAnswerClick(i)}
                           disabled={!apiKey}
@@ -201,7 +201,7 @@ export function HistoryDisplay({
                           <span className="text-sm">{t.answer}</span>
                         </button>
                         <button
-                          className="flex items-center gap-1 text-gray-600 hover:text-teal-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="flex items-center gap-1 text-gray-800 hover:text-teal-500 disabled:opacity-50 disabled:cursor-not-allowed"
                           title={t.talk}
                           onClick={() => handleTalkClick(i)}
                           disabled={!apiKey}
@@ -210,7 +210,7 @@ export function HistoryDisplay({
                           <span className="text-sm">{t.talk}</span>
                         </button>
                         <button
-                          className={`flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed ${translations[i] ? 'text-blue-600 dark:text-blue-400' : 'text-gray-600 hover:text-blue-600'}`}
+                          className={`flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed ${translations[i] ? 'text-blue-600 dark:text-blue-400' : 'text-gray-800 hover:text-blue-600'}`}
                           title={translations[i] ? t.hide : t.translate}
                           onClick={() => handleTranslateClick(i)}
                           disabled={!apiKey || translatingIndex === i}

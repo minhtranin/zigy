@@ -115,15 +115,15 @@ export function KnowledgePanel({ t }: Props) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-full">
-        <div className="text-gray-400">Loading...</div>
+        <div className="text-gray-500">Loading...</div>
       </div>
     );
   }
 
   return (
-    <div className="flex h-full">
-      {/* Left: Notes list */}
-      <div className="w-72 flex-shrink-0">
+    <div className="flex flex-col sm:flex-row h-full">
+      {/* Notes list: above the editor when narrow, left of it from sm up */}
+      <div className="h-2/5 sm:h-auto w-full sm:w-72 flex-shrink-0 min-h-0">
         <NotesList
           notes={notes}
           selectedId={selectedId}

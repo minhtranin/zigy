@@ -13,7 +13,7 @@ export function ContextMonitor({
 }: ContextMonitorProps) {
   if (!stats) {
     return (
-      <div className="text-xs text-gray-500 dark:text-gray-400 p-2 border-t border-gray-200 dark:border-gray-700">
+      <div className="text-xs text-gray-600 dark:text-gray-300 p-2 border-t border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-between">
           <span>Context: No data</span>
           <label className="flex items-center gap-1 cursor-pointer">
@@ -38,7 +38,7 @@ export function ContextMonitor({
     <div className="text-xs p-2 border-t border-gray-200 dark:border-gray-700 space-y-1">
       {/* Token usage bar */}
       <div className="flex items-center gap-2">
-        <span className="text-gray-500 dark:text-gray-400 min-w-[50px]">Tokens:</span>
+        <span className="text-gray-600 dark:text-gray-300 min-w-[50px]">Tokens:</span>
         <div className="flex-1 h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
           <div
             className={`h-full rounded-full transition-all ${
@@ -51,19 +51,19 @@ export function ContextMonitor({
             style={{ width: `${Math.min(usagePercent, 100)}%` }}
           />
         </div>
-        <span className={`min-w-[70px] text-right ${isOverBudget ? 'text-red-500' : 'text-gray-600 dark:text-gray-300'}`}>
+        <span className={`min-w-[70px] text-right ${isOverBudget ? 'text-red-500' : 'text-gray-800 dark:text-gray-300'}`}>
           {stats.estimated_tokens.toLocaleString()} / {tokenBudget.toLocaleString()}
         </span>
       </div>
 
       {/* Stats row */}
-      <div className="flex items-center justify-between text-gray-500 dark:text-gray-400">
+      <div className="flex items-center justify-between text-gray-600 dark:text-gray-300">
         <div className="flex items-center gap-3">
           <span title="Total chat history entries">
             {stats.total_entries} entries
           </span>
           {stats.by_type && (
-            <span className="text-gray-400 dark:text-gray-500">
+            <span className="text-gray-500 dark:text-gray-400">
               ({stats.by_type.transcript || 0} transcript, {stats.by_type.summary || 0} summaries)
             </span>
           )}

@@ -20,7 +20,7 @@ const DEFAULT_CONTEXT: MeetingContext = {
 
 const selectClassName = "w-full px-3 py-2 text-sm bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 appearance-none";
 const inputClassName = "w-full px-3 py-2 text-sm bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500";
-const labelClassName = "block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1";
+const labelClassName = "block text-sm font-medium text-gray-900 dark:text-gray-300 mb-1";
 
 export function InitMeetingModal({ isOpen, onClose, onSave, initialContext }: Props) {
   const [formData, setFormData] = useState<MeetingContext>(initialContext || DEFAULT_CONTEXT);
@@ -94,20 +94,20 @@ export function InitMeetingModal({ isOpen, onClose, onSave, initialContext }: Pr
       <div className="bg-white dark:bg-[#0D1117] rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[80vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-[#30363D]">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-[#E6EDF3]">
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
             Initialize Meeting Context
           </h2>
           <button
             onClick={onClose}
             className="p-1 hover:bg-gray-100 dark:hover:bg-[#21262D] rounded"
           >
-            <X size={20} className="text-gray-500 dark:text-[#7D8590]" />
+            <X size={20} className="text-gray-600 dark:text-neutral-300" />
           </button>
         </div>
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-4">
-          <p className="text-sm text-gray-600 dark:text-[#7D8590] mb-4">
+          <p className="text-sm text-gray-800 dark:text-neutral-300 mb-4">
             Set up your meeting context for better AI assistance. The AI will use this information to generate more relevant suggestions, greetings, and responses.
           </p>
 
@@ -201,7 +201,7 @@ export function InitMeetingModal({ isOpen, onClose, onSave, initialContext }: Pr
             {/* Additional Context */}
             <div>
               <label className={labelClassName}>
-                Additional Context <span className="text-gray-400 font-normal">(optional)</span>
+                Additional Context <span className="text-gray-500 font-normal">(optional)</span>
               </label>
               <textarea
                 value={formData.additionalContext}
@@ -234,14 +234,14 @@ export function InitMeetingModal({ isOpen, onClose, onSave, initialContext }: Pr
         <div className="flex items-center justify-between p-4 border-t border-gray-200 dark:border-[#30363D]">
           <button
             onClick={handleClear}
-            className="px-4 py-2 text-sm font-medium text-slate-700 dark:text-[#E6EDF3] hover:bg-slate-100 dark:hover:bg-[#21262D] rounded-md"
+            className="px-4 py-2 text-sm font-medium text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-[#21262D] rounded-md"
           >
             Clear Context
           </button>
           <div className="flex gap-2">
             <button
               onClick={onClose}
-              className="px-4 py-2 text-sm font-medium text-slate-700 dark:text-[#E6EDF3] hover:bg-slate-100 dark:hover:bg-[#21262D] rounded-md"
+              className="px-4 py-2 text-sm font-medium text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-[#21262D] rounded-md"
             >
               Cancel
             </button>

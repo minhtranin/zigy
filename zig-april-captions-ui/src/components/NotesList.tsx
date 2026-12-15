@@ -57,14 +57,14 @@ export function NotesList({
         <div className="relative">
           <Search
             size={16}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500"
           />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={t.searchNotesPlaceholder}
-            className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 dark:border-[#30363D] rounded-md bg-white dark:bg-[#0D1117] text-gray-900 dark:text-[#E6EDF3] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 dark:border-[#30363D] rounded-md bg-white dark:bg-[#0D1117] text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
           />
         </div>
       </div>
@@ -75,8 +75,8 @@ export function NotesList({
           onClick={() => setFilter('all')}
           className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
             filter === 'all'
-              ? 'bg-slate-200 dark:bg-[#21262D] text-slate-900 dark:text-[#E6EDF3]'
-              : 'text-slate-600 dark:text-[#7D8590] hover:bg-slate-100 dark:hover:bg-[#21262D]'
+              ? 'bg-slate-200 dark:bg-[#21262D] text-slate-900 dark:text-white'
+              : 'text-slate-800 dark:text-neutral-300 hover:bg-slate-100 dark:hover:bg-[#21262D]'
           }`}
         >
           {t.allNotes}
@@ -85,8 +85,8 @@ export function NotesList({
           onClick={() => setFilter('nominated')}
           className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
             filter === 'nominated'
-              ? 'bg-slate-200 dark:bg-[#21262D] text-slate-900 dark:text-[#E6EDF3]'
-              : 'text-slate-600 dark:text-[#7D8590] hover:bg-slate-100 dark:hover:bg-[#21262D]'
+              ? 'bg-slate-200 dark:bg-[#21262D] text-slate-900 dark:text-white'
+              : 'text-slate-800 dark:text-neutral-300 hover:bg-slate-100 dark:hover:bg-[#21262D]'
           }`}
         >
           {t.nominatedNotes}
@@ -97,12 +97,12 @@ export function NotesList({
       <div className="flex-1 overflow-y-auto">
         {filteredNotes.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full p-4 text-center">
-            <FileText size={40} className="text-gray-300 dark:text-[#7D8590] mb-3" />
-            <p className="text-sm text-gray-500 dark:text-[#7D8590]">
+            <FileText size={40} className="text-gray-300 dark:text-neutral-300 mb-3" />
+            <p className="text-sm text-gray-600 dark:text-neutral-300">
               {searchQuery ? t.noNotesFound : t.noNotesYet}
             </p>
             {!searchQuery && (
-              <p className="text-xs text-gray-400 dark:text-[#7D8590] mt-1">
+              <p className="text-xs text-gray-500 dark:text-neutral-300 mt-1">
                 {t.addFirstNote}
               </p>
             )}

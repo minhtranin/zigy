@@ -27,9 +27,9 @@ const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title
 );
 
 const SettingRow: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
-  <div className="flex items-center gap-4">
-    <label className="w-28 text-sm text-gray-600 dark:text-gray-400 shrink-0">{label}</label>
-    <div className="flex-1">{children}</div>
+  <div className="flex flex-col items-stretch gap-1 sm:flex-row sm:items-center sm:gap-4">
+    <label className="sm:w-28 text-sm text-gray-800 dark:text-gray-300 shrink-0">{label}</label>
+    <div className="flex-1 min-w-0">{children}</div>
   </div>
 );
 
@@ -125,13 +125,13 @@ export function SettingsPanel({
               type="text"
               value={modelFileName}
               readOnly
-              className="flex-1 w-full px-3 py-2 text-sm bg-gray-100 dark:bg-[#0D1117] border border-gray-300 dark:border-[#30363D] rounded-md text-gray-800 dark:text-[#E6EDF3] truncate"
+              className="flex-1 w-full px-3 py-2 text-sm bg-gray-100 dark:bg-[#0D1117] border border-gray-300 dark:border-[#30363D] rounded-md text-gray-900 dark:text-white truncate"
               title={settings.model_path || t.noModelSelected}
             />
             <button
               onClick={handleSelectModel}
               disabled={disabled}
-              className="px-4 py-2 text-sm font-semibold bg-slate-200 dark:bg-[#21262D] text-slate-800 dark:text-[#E6EDF3] rounded-md hover:bg-slate-300 dark:hover:bg-[#30363D] disabled:opacity-50"
+              className="px-4 py-2 text-sm font-semibold bg-slate-200 dark:bg-[#21262D] text-slate-900 dark:text-white rounded-md hover:bg-slate-300 dark:hover:bg-[#30363D] disabled:opacity-50"
             >
               {t.browse}
             </button>
@@ -141,14 +141,14 @@ export function SettingsPanel({
         <SettingRow label={`${t.audioSource}:`}>
           <div className="flex">
             <button
-              className={`px-4 py-2 text-sm rounded-l-md border border-r-0 transition-colors ${settings.audio_source === 'mic' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-transparent border-slate-300 dark:border-[#30363D] text-slate-700 dark:text-[#E6EDF3] hover:bg-slate-100 dark:hover:bg-[#21262D]'}`}
+              className={`px-4 py-2 text-sm rounded-l-md border border-r-0 transition-colors ${settings.audio_source === 'mic' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-transparent border-slate-300 dark:border-[#30363D] text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-[#21262D]'}`}
               onClick={() => onSettingsChange({ ...settings, audio_source: 'mic' })}
               disabled={disabled}
             >
               {t.microphone}
             </button>
             <button
-              className={`px-4 py-2 text-sm rounded-r-md border transition-colors ${settings.audio_source === 'monitor' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-transparent border-slate-300 dark:border-[#30363D] text-slate-700 dark:text-[#E6EDF3] hover:bg-slate-100 dark:hover:bg-[#21262D]'}`}
+              className={`px-4 py-2 text-sm rounded-r-md border transition-colors ${settings.audio_source === 'monitor' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-transparent border-slate-300 dark:border-[#30363D] text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-[#21262D]'}`}
               onClick={() => onSettingsChange({ ...settings, audio_source: 'monitor' })}
               disabled={disabled}
             >
@@ -210,7 +210,7 @@ export function SettingsPanel({
           <div className="flex gap-2 items-center">
             <button
               onClick={onThemeToggle}
-              className="px-4 py-2 text-sm font-semibold bg-slate-200 dark:bg-[#21262D] text-slate-800 dark:text-[#E6EDF3] rounded-md hover:bg-slate-300 dark:hover:bg-[#30363D] flex items-center gap-2"
+              className="px-4 py-2 text-sm font-semibold bg-slate-200 dark:bg-[#21262D] text-slate-900 dark:text-white rounded-md hover:bg-slate-300 dark:hover:bg-[#30363D] flex items-center gap-2"
             >
               <span>{effectiveTheme === 'dark' ? '☀️' : '🌙'}</span>
               <span>{t.switchTo} {effectiveTheme === 'dark' ? t.lightMode : t.darkMode} Mode</span>
@@ -243,7 +243,7 @@ export function SettingsPanel({
         )}
 
         <SettingRow label={`${t.textColor}:`}>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {TEXT_COLOR_PRESETS.map((color) => (
               <button
                 key={color}
@@ -266,7 +266,7 @@ export function SettingsPanel({
               onClick={() => onSettingsChange({ ...settings, text_color: undefined })}
               className={`px-2 py-1 text-xs rounded-md ${
                 settings.text_color
-                  ? 'bg-slate-200 dark:bg-[#21262D] text-slate-800 dark:text-[#E6EDF3] hover:bg-slate-300 dark:hover:bg-[#30363D]'
+                  ? 'bg-slate-200 dark:bg-[#21262D] text-slate-900 dark:text-white hover:bg-slate-300 dark:hover:bg-[#30363D]'
                   : 'bg-indigo-600 text-white'
               }`}
             >
@@ -279,7 +279,7 @@ export function SettingsPanel({
       <Section title={t.data}>
         <SettingRow label={`${t.export}:`}>
           <button
-            className="px-4 py-2 text-sm font-semibold bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-md hover:bg-gray-300 dark:hover:bg-gray-600 disabled:opacity-50"
+            className="px-4 py-2 text-sm font-semibold bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-gray-200 rounded-md hover:bg-gray-300 dark:hover:bg-gray-600 disabled:opacity-50"
             onClick={handleExport}
             disabled={captionsCount === 0 || isExporting}
           >

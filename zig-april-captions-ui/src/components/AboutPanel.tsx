@@ -26,11 +26,11 @@ const DisplayItem: React.FC<{
       {icon}
     </div>
     <div className="flex-1">
-      <div className="flex items-center gap-2 text-sm font-medium text-gray-800 dark:text-[#E6EDF3]">
+      <div className="flex items-center gap-2 text-sm font-medium text-gray-900 dark:text-white">
         {label}
       </div>
       {description && (
-        <div className="text-xs text-gray-600 dark:text-[#7D8590] mt-0.5">
+        <div className="text-xs text-gray-800 dark:text-neutral-300 mt-0.5">
           {description}
         </div>
       )}
@@ -54,12 +54,12 @@ const LinkItem: React.FC<{
       {icon}
     </div>
     <div className="flex-1">
-      <div className="flex items-center gap-2 text-sm font-medium text-gray-800 dark:text-[#E6EDF3]">
+      <div className="flex items-center gap-2 text-sm font-medium text-gray-900 dark:text-white">
         {label}
-        <ExternalLink size={14} className="text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+        <ExternalLink size={14} className="text-gray-500 opacity-0 group-hover:opacity-100 transition-opacity" />
       </div>
       {description && (
-        <div className="text-xs text-gray-600 dark:text-[#7D8590] mt-0.5">
+        <div className="text-xs text-gray-800 dark:text-neutral-300 mt-0.5">
           {description}
         </div>
       )}
@@ -82,11 +82,11 @@ export function AboutPanel({ t }: Props) {
           {t.appName}
         </h1>
         {version && (
-          <div className="text-xs text-gray-500 dark:text-[#7D8590] mb-2">
+          <div className="text-xs text-gray-600 dark:text-neutral-300 mb-2">
             Version {version}
           </div>
         )}
-        <p className="text-sm text-gray-600 dark:text-[#7D8590]">
+        <p className="text-sm text-gray-800 dark:text-neutral-300">
           Real-time AI-powered captions and meeting assistant
         </p>
       </div>

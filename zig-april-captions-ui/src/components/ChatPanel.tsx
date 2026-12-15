@@ -893,10 +893,10 @@ Generate questions I can ASK them:`;
           <select
             value={model}
             onChange={(e) => handleModelChange(e.target.value as GeminiModel)}
-            className="text-xs px-2 py-1 border rounded-md focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer bg-gray-100 text-gray-700 border-gray-300 dark:bg-[#21262D] dark:text-[#E6EDF3] dark:border-[#30363D]"
+            className="text-xs px-2 py-1 border rounded-md focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer bg-gray-100 text-gray-900 border-gray-300 dark:bg-[#21262D] dark:text-white dark:border-[#30363D]"
             style={{ colorScheme: settings.theme === 'light' ? 'light' : 'dark' }}
           >
-            <option value={GEMINI_MODEL} className="dark:bg-[#21262D] dark:text-[#E6EDF3]">Flash 3.8</option>
+            <option value={GEMINI_MODEL} className="dark:bg-[#21262D] dark:text-white">Flash 3.8</option>
           </select>
           {currentTips.length > 0 && messages.length > 0 && (
             <span className="text-xs text-amber-700 dark:text-yellow-500 italic hidden sm:inline">Tips: {currentTips.join(' • ')}</span>
@@ -913,14 +913,14 @@ Generate questions I can ASK them:`;
       {/* Messages */}
       <div className="flex-1 overflow-y-auto p-4 space-y-3">
         {messages.length === 0 && (
-          <div className="text-center text-gray-400 dark:text-[#7D8590] py-4">
+          <div className="text-center text-gray-500 dark:text-neutral-300 py-4">
             <p className="text-sm font-medium">{t.meetingAssistant}</p>
             <p className="text-xs mt-1">{t.trySuggestion}</p>
           </div>
         )}
 
         {summary && messages.length > 0 && (
-          <div className="text-xs text-center text-gray-400 py-2 border-b border-dashed border-gray-200 dark:border-[#30363D]">
+          <div className="text-xs text-center text-gray-500 py-2 border-b border-dashed border-gray-200 dark:border-[#30363D]">
             Earlier conversation summarized • {messages.length} recent
           </div>
         )}
@@ -933,7 +933,7 @@ Generate questions I can ASK them:`;
                   ? 'bg-indigo-600 text-white'
                   : msg.role === 'system'
                   ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200 text-sm'
-                  : 'bg-gray-100 dark:bg-[#0D1117] text-gray-900 dark:text-[#E6EDF3]'
+                  : 'bg-gray-100 dark:bg-[#0D1117] text-gray-900 dark:text-white'
               }`}
               style={{ fontSize: `${Math.max(fontSize - 2, 12)}px` }}
             >
@@ -963,7 +963,7 @@ Generate questions I can ASK them:`;
                   <button
                     onClick={() => handleSend(`Make this shorter and more concise: "${msg.content}"`)}
                     disabled={isLoading || !apiKey}
-                    className="px-1.5 py-0.5 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-600 dark:text-[#7D8590] rounded hover:bg-slate-300 dark:hover:bg-[#30363D] disabled:opacity-30"
+                    className="px-1.5 py-0.5 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-800 dark:text-neutral-300 rounded hover:bg-slate-300 dark:hover:bg-[#30363D] disabled:opacity-30"
                     title="Make shorter"
                   >
                     ✂️ Shorter
@@ -971,7 +971,7 @@ Generate questions I can ASK them:`;
                   <button
                     onClick={() => handleSend(`Rewrite this in a more casual, friendly tone: "${msg.content}"`)}
                     disabled={isLoading || !apiKey}
-                    className="px-1.5 py-0.5 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-600 dark:text-[#7D8590] rounded hover:bg-slate-300 dark:hover:bg-[#30363D] disabled:opacity-30"
+                    className="px-1.5 py-0.5 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-800 dark:text-neutral-300 rounded hover:bg-slate-300 dark:hover:bg-[#30363D] disabled:opacity-30"
                     title="Make casual"
                   >
                     😊 Casual
@@ -979,7 +979,7 @@ Generate questions I can ASK them:`;
                   <button
                     onClick={() => handleSend(`Rewrite this in a more formal, professional tone: "${msg.content}"`)}
                     disabled={isLoading || !apiKey}
-                    className="px-1.5 py-0.5 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-600 dark:text-[#7D8590] rounded hover:bg-slate-300 dark:hover:bg-[#30363D] disabled:opacity-30"
+                    className="px-1.5 py-0.5 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-800 dark:text-neutral-300 rounded hover:bg-slate-300 dark:hover:bg-[#30363D] disabled:opacity-30"
                     title="Make formal"
                   >
                     👔 Formal
@@ -987,7 +987,7 @@ Generate questions I can ASK them:`;
                   <button
                     onClick={() => handleSend(`Expand on this with more details: "${msg.content}"`)}
                     disabled={isLoading || !apiKey}
-                    className="px-1.5 py-0.5 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-600 dark:text-[#7D8590] rounded hover:bg-slate-300 dark:hover:bg-[#30363D] disabled:opacity-30"
+                    className="px-1.5 py-0.5 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-800 dark:text-neutral-300 rounded hover:bg-slate-300 dark:hover:bg-[#30363D] disabled:opacity-30"
                     title="Add more details"
                   >
                     ➕ Details
@@ -1002,7 +1002,7 @@ Generate questions I can ASK them:`;
           <div className="flex justify-start">
             <div className="bg-gray-100 dark:bg-[#0D1117] rounded-lg px-3 py-2 flex items-center gap-2">
               <Loader2 className="w-4 h-4 animate-spin text-indigo-500" />
-              <span className="text-sm text-gray-600 dark:text-[#7D8590]">{t.thinking}</span>
+              <span className="text-sm text-gray-800 dark:text-neutral-300">{t.thinking}</span>
             </div>
           </div>
         )}
@@ -1019,7 +1019,7 @@ Generate questions I can ASK them:`;
                 key={idx}
                 onClick={() => handleSuggestionClick(suggestion)}
                 disabled={!apiKey}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-700 dark:text-[#E6EDF3] rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] transition-colors disabled:opacity-50"
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-900 dark:text-white rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] transition-colors disabled:opacity-50"
               >
                 {suggestion.icon && <span>{suggestion.icon}</span>}
                 <span>{suggestion.label}</span>
@@ -1036,7 +1036,7 @@ Generate questions I can ASK them:`;
             <button
               onClick={loadDynamicSuggestions}
               disabled={isLoadingDynamic || !apiKey}
-              className="text-xs text-slate-600 dark:text-[#7D8590] font-medium hover:text-slate-800 dark:hover:text-[#E6EDF3] disabled:opacity-50"
+              className="text-xs text-slate-800 dark:text-neutral-300 font-medium hover:text-black dark:hover:text-white disabled:opacity-50"
               title="Refresh suggestions"
             >
               {t.contextSuggestions}
@@ -1044,7 +1044,7 @@ Generate questions I can ASK them:`;
             <button
               onClick={loadDynamicSuggestions}
               disabled={isLoadingDynamic || !apiKey}
-              className="p-0.5 text-slate-500 hover:text-slate-700 disabled:opacity-50"
+              className="p-0.5 text-slate-700 hover:text-slate-700 disabled:opacity-50"
               title="Refresh suggestions"
             >
               <RefreshCw size={12} className={isLoadingDynamic ? 'animate-spin' : ''} />
@@ -1052,14 +1052,14 @@ Generate questions I can ASK them:`;
           </div>
           <div className="flex flex-wrap gap-1.5">
             {isLoadingDynamic ? (
-              <span className="text-xs text-gray-400">Loading...</span>
+              <span className="text-xs text-gray-500">Loading...</span>
             ) : dynamicSuggestions.length > 0 ? (
               dynamicSuggestions.map((suggestion, idx) => (
                 <button
                   key={idx}
                   onClick={() => handleSuggestionClick(suggestion)}
                   disabled={!apiKey}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-700 dark:text-[#E6EDF3] rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] transition-colors disabled:opacity-50"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-900 dark:text-white rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] transition-colors disabled:opacity-50"
                 >
                   {suggestion.icon && <span>{suggestion.icon}</span>}
                   <span>{suggestion.label}</span>
@@ -1068,13 +1068,13 @@ Generate questions I can ASK them:`;
             ) : (
               // Show default context-aware suggestions when AI hasn't loaded yet
               <>
-                <button onClick={() => handleSend('What should I say next?')} disabled={!apiKey} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-700 dark:text-[#E6EDF3] rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] transition-colors disabled:opacity-50">
+                <button onClick={() => handleSend('What should I say next?')} disabled={!apiKey} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-900 dark:text-white rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] transition-colors disabled:opacity-50">
                   <span>💬</span><span>{t.whatToSayNext}</span>
                 </button>
-                <button onClick={() => handleSend('Help me respond to the last point')} disabled={!apiKey} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-700 dark:text-[#E6EDF3] rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] transition-colors disabled:opacity-50">
+                <button onClick={() => handleSend('Help me respond to the last point')} disabled={!apiKey} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-900 dark:text-white rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] transition-colors disabled:opacity-50">
                   <span>💡</span><span>{t.respondToLastPoint}</span>
                 </button>
-                <button onClick={() => handleSend('I want to add my opinion on this topic')} disabled={!apiKey} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-700 dark:text-[#E6EDF3] rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] transition-colors disabled:opacity-50">
+                <button onClick={() => handleSend('I want to add my opinion on this topic')} disabled={!apiKey} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-900 dark:text-white rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] transition-colors disabled:opacity-50">
                   <span>🎯</span><span>{t.addMyOpinion}</span>
                 </button>
               </>
@@ -1089,16 +1089,16 @@ Generate questions I can ASK them:`;
           onClick={handleCatchUp}
           disabled={isLoading || !apiKey}
           title={t.missedThatHint}
-          className="w-full mb-2 px-3 py-2 flex items-center justify-center gap-2 text-sm font-medium rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/50 transition-colors disabled:opacity-50"
+          className="w-full mb-2 px-2 py-1 flex items-center justify-center gap-1.5 text-xs font-semibold rounded-md border border-amber-300 dark:border-amber-700 bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/50 transition-colors disabled:opacity-50"
         >
-          {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <LifeBuoy className="w-4 h-4" />}
+          {isLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <LifeBuoy className="w-3.5 h-3.5" />}
           <span>{t.missedThat}</span>
         </button>
-        <div className="flex gap-2">
+        <div className="flex gap-1.5">
           {/* Chat Mode Toggle - 3 modes: Script, Info, Talk */}
           <button
             onClick={() => setChatMode(prev => prev === 'script' ? 'info' : prev === 'info' ? 'talk' : 'script')}
-            className={`px-3 py-2 rounded-lg border transition-colors flex items-center gap-1.5 ${
+            className={`px-2 py-1 rounded-md border transition-colors flex items-center gap-1 ${
               chatMode === 'script'
                 ? 'bg-indigo-100 dark:bg-indigo-900/30 border-indigo-300 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300'
                 : chatMode === 'info'
@@ -1107,9 +1107,9 @@ Generate questions I can ASK them:`;
             }`}
             title={`Mode: ${chatMode.toUpperCase()} (${t.pressTabToSwitchModes || 'Press Tab to switch'}: Script → Info → Talk)`}
           >
-            {chatMode === 'script' && <MessageCircle className="w-4 h-4" />}
-            {chatMode === 'info' && <Info className="w-4 h-4" />}
-            {chatMode === 'talk' && <Languages className="w-4 h-4" />}
+            {chatMode === 'script' && <MessageCircle className="w-3.5 h-3.5" />}
+            {chatMode === 'info' && <Info className="w-3.5 h-3.5" />}
+            {chatMode === 'talk' && <Languages className="w-3.5 h-3.5" />}
             <span className="text-xs font-medium capitalize">{chatMode}</span>
           </button>
 
@@ -1135,7 +1135,7 @@ Generate questions I can ASK them:`;
                   : t.talkModePlaceholder
             }
             disabled={isLoading}
-            className={`flex-1 px-3 py-2 border rounded-lg bg-white dark:bg-[#0D1117] text-gray-900 dark:text-[#E6EDF3] focus:outline-none focus:ring-2 disabled:opacity-50 text-sm ${
+            className={`flex-1 min-w-0 px-2.5 py-1.5 border rounded-md bg-white dark:bg-[#0D1117] text-gray-900 dark:text-white focus:outline-none focus:ring-2 disabled:opacity-50 text-sm ${
               chatMode === 'script'
                 ? 'border-indigo-300 dark:border-indigo-700 focus:ring-indigo-500'
                 : chatMode === 'info'
@@ -1147,15 +1147,15 @@ Generate questions I can ASK them:`;
             onClick={() => handleSend()}
             disabled={!inputText.trim() || isLoading}
             data-send-button
-            className="px-3 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50"
+            className="px-2.5 py-1 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 disabled:opacity-50"
           >
-            {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+            {isLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
           </button>
         </div>
         
         {/* External Knowledge Toggle */}
         <div className="mt-2 flex items-center gap-2">
-          <label className="flex items-center gap-1.5 cursor-pointer text-xs text-slate-600 dark:text-[#7D8590] hover:text-slate-800 dark:hover:text-[#E6EDF3]">
+          <label className="flex items-center gap-1.5 cursor-pointer text-xs text-slate-800 dark:text-neutral-300 hover:text-black dark:hover:text-white">
             <input
               type="checkbox"
               checked={useExternalKnowledge}
@@ -1166,7 +1166,7 @@ Generate questions I can ASK them:`;
             <span>{t.allowGeneralKnowledge || 'Allow general knowledge'}</span>
           </label>
           <span 
-            className="text-slate-400 dark:text-[#484F58] cursor-help" 
+            className="text-slate-500 dark:text-neutral-500 cursor-help" 
             title="When enabled, AI can use knowledge beyond the conversation context to provide more complete answers"
           >
             ⓘ
@@ -1180,7 +1180,7 @@ Generate questions I can ASK them:`;
               : 'text-green-600 dark:text-green-400'
           }`}>
             {chatMode === 'info' ? (t.infoModeHint || 'ℹ️ Info mode: Get answers about the conversation') : t.talkModeHint}
-            <span className="text-slate-400 dark:text-slate-500">{t.pressTabToSwitchModes || '• Press Tab to switch modes'}</span>
+            <span className="text-slate-500 dark:text-slate-400">{t.pressTabToSwitchModes || '• Press Tab to switch modes'}</span>
           </div>
         )}
       </div>

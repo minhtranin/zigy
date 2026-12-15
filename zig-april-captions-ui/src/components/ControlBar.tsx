@@ -23,6 +23,8 @@ interface Props {
   hasMeetingContext: boolean;
   // Send commands to chat
   onAddCommandToChat?: (command: string, text?: string) => void;
+  // 'primary' = Start/Stop + Clear only, 'ai' = the AI buttons only (narrow layout splits them)
+  section?: 'all' | 'primary' | 'ai';
 }
 
 export function ControlBar({
@@ -45,6 +47,7 @@ export function ControlBar({
   isGreetingLoading: _isGreetingLoading,
   hasMeetingContext,
   onAddCommandToChat,
+  section = 'all',
 }: Props) {
   const canStart = !isRunning && !isLoading && modelPath;
   const canGenerateAI = hasApiKey && hasTranscript;
@@ -81,98 +84,115 @@ export function ControlBar({
     }
   };
 
+  const primaryButtons = (
+    <>
+      {/* Primary Controls - Start/Stop first */}
+      {!isRunning ? (
+        <button
+          className="px-2.5 py-1 text-xs text-white bg-green-500 dark:bg-green-600 rounded-full hover:bg-green-600 dark:hover:bg-green-500 disabled:bg-gray-300 dark:disabled:bg-gray-800 disabled:cursor-not-allowed transition-colors"
+          onClick={onStart}
+          disabled={!canStart}
+        >
+          {isLoading ? `${t.start}...` : t.start}
+        </button>
+      ) : (
+        <button
+          className="px-2.5 py-1 text-xs text-white bg-red-500 dark:bg-red-600 rounded-full hover:bg-red-600 dark:hover:bg-red-500 transition-colors"
+          onClick={onStop}
+        >
+          {t.stop}
+        </button>
+      )}
+
+      <button
+        className="px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-900 dark:text-white rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        onClick={onClear}
+        disabled={isLoading}
+      >
+        {t.clear}
+      </button>
+    </>
+  );
+
+  const aiButtons = (
+    <>
+      {/* AI Features - consistent slate color for all buttons except Start/Stop */}
+      <button
+        className={`px-2.5 py-1 text-xs rounded-full transition-colors ${
+          hasMeetingContext
+            ? 'bg-emerald-200 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-300 dark:hover:bg-emerald-900/60'
+            : 'bg-slate-200 dark:bg-[#21262D] text-slate-900 dark:text-white hover:bg-slate-300 dark:hover:bg-[#30363D]'
+        }`}
+        onClick={onInitMeeting}
+        title={hasMeetingContext ? 'Meeting context set - click to update' : 'Set meeting context'}
+      >
+        {hasMeetingContext ? '✓ Init' : 'Init'}
+      </button>
+
+      <button
+        className="px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-900 dark:text-white rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        onClick={handleGreeting}
+        disabled={!canGenerateGreeting}
+        title="Generate ice-breaker questions in chat"
+      >
+        {t.iceBreakers}
+      </button>
+
+      <button
+        className="px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-900 dark:text-white rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        onClick={handleTalkSuggestions}
+        disabled={!canGenerateAI}
+        title="Get short talking points about recent discussion"
+      >
+        Talk
+      </button>
+
+      <button
+        className="px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-900 dark:text-white rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        onClick={handleSummary}
+        disabled={!canGenerateAI}
+        title={t.summaryBtnTooltip}
+      >
+        {t.generateSummaryBtn}
+      </button>
+
+      <button
+        className="px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-900 dark:text-white rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        onClick={handleFullSummary}
+        disabled={!canGenerateAI}
+        title={t.fullSummaryBtnTooltip}
+      >
+        {t.fullSummaryBtn}
+      </button>
+
+      <button
+        className="px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-900 dark:text-white rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        onClick={handleQuestions}
+        disabled={!canGenerateAI}
+        title="Generate questions in chat"
+      >
+        {t.generateQuestionsBtn}
+      </button>
+    </>
+  );
+
+  if (section === 'primary') {
+    return <div className="flex gap-1.5 items-center">{primaryButtons}</div>;
+  }
+
   return (
     <div className="flex flex-col gap-1.5 p-2 bg-white dark:bg-[#0D1117] rounded-lg border border-gray-200 dark:border-[#30363D]">
       <div className="flex gap-1.5 flex-wrap items-center">
-        {/* Primary Controls - Start/Stop first */}
-        {!isRunning ? (
-          <button
-            className="px-2.5 py-1 text-xs text-white bg-green-500 dark:bg-green-600 rounded-full hover:bg-green-600 dark:hover:bg-green-500 disabled:bg-gray-300 dark:disabled:bg-gray-800 disabled:cursor-not-allowed transition-colors"
-            onClick={onStart}
-            disabled={!canStart}
-          >
-            {isLoading ? `${t.start}...` : t.start}
-          </button>
-        ) : (
-          <button
-            className="px-2.5 py-1 text-xs text-white bg-red-500 dark:bg-red-600 rounded-full hover:bg-red-600 dark:hover:bg-red-500 transition-colors"
-            onClick={onStop}
-          >
-            {t.stop}
-          </button>
+        {section === 'all' && (
+          <>
+            {primaryButtons}
+            <div className="h-4 w-px bg-slate-300 dark:bg-[#30363D]"></div>
+          </>
         )}
-
-        <button
-          className="px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-700 dark:text-[#E6EDF3] rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-          onClick={onClear}
-          disabled={isLoading}
-        >
-          {t.clear}
-        </button>
-
-        {/* Divider */}
-        <div className="h-4 w-px bg-slate-300 dark:bg-[#30363D]"></div>
-
-        {/* AI Features - consistent slate color for all buttons except Start/Stop */}
-        <button
-          className={`px-2.5 py-1 text-xs rounded-full transition-colors ${
-            hasMeetingContext
-              ? 'bg-emerald-200 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-300 dark:hover:bg-emerald-900/60'
-              : 'bg-slate-200 dark:bg-[#21262D] text-slate-700 dark:text-[#E6EDF3] hover:bg-slate-300 dark:hover:bg-[#30363D]'
-          }`}
-          onClick={onInitMeeting}
-          title={hasMeetingContext ? 'Meeting context set - click to update' : 'Set meeting context'}
-        >
-          {hasMeetingContext ? '✓ Init' : 'Init'}
-        </button>
-
-        <button
-          className="px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-700 dark:text-[#E6EDF3] rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-          onClick={handleGreeting}
-          disabled={!canGenerateGreeting}
-          title="Generate ice-breaker questions in chat"
-        >
-          {t.iceBreakers}
-        </button>
-
-        <button
-          className="px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-700 dark:text-[#E6EDF3] rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-          onClick={handleTalkSuggestions}
-          disabled={!canGenerateAI}
-          title="Get short talking points about recent discussion"
-        >
-          Talk
-        </button>
-
-        <button
-          className="px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-700 dark:text-[#E6EDF3] rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-          onClick={handleSummary}
-          disabled={!canGenerateAI}
-          title={t.summaryBtnTooltip}
-        >
-          {t.generateSummaryBtn}
-        </button>
-
-        <button
-          className="px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-700 dark:text-[#E6EDF3] rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-          onClick={handleFullSummary}
-          disabled={!canGenerateAI}
-          title={t.fullSummaryBtnTooltip}
-        >
-          {t.fullSummaryBtn}
-        </button>
-
-        <button
-          className="px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-700 dark:text-[#E6EDF3] rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-          onClick={handleQuestions}
-          disabled={!canGenerateAI}
-          title="Generate questions in chat"
-        >
-          {t.generateQuestionsBtn}
-        </button>
+        {aiButtons}
       </div>
 
-      {error && (
+      {section === 'all' && error && (
         <div className="p-2 text-xs text-red-700 bg-red-100 dark:bg-red-900/20 dark:text-red-400 border border-red-200 dark:border-red-900/30 rounded-md">
           {error}
         </div>

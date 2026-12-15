@@ -3,9 +3,9 @@
     "windows": [
       {
         "title": "Zigy",
-        "width": 1280,
-        "height": 800,
-        "minWidth": 600,
+        "width": 380,
+        "height": 860,
+        "minWidth": 320,
         "minHeight": 400,
         "center": true,
         "decorations": false,

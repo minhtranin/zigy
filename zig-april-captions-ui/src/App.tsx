@@ -18,10 +18,17 @@ import { ResizeHandles } from './components/ResizeHandles';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { isLinux } from './platform';
 import { applySeeThroughStyles } from './seeThrough';
+import { useMediaQuery } from './hooks/useMediaQuery';
+import { ChevronDown, ChevronUp } from 'lucide-react';
+
+// Narrow (sidebar) layout is the default; at this width the captions and chat sit side by side.
+const WIDE_LAYOUT = '(min-width: 900px)';
 import './App.css'; // Keep for global styles like scrollbar
 
 function App() {
   const [activeTab, setActiveTab] = useState('captions');
+  const isWide = useMediaQuery(WIDE_LAYOUT);
+  const [showCaptionTools, setShowCaptionTools] = useState(false);
   const {
     currentText,
     historyText,
@@ -231,57 +238,122 @@ function App() {
     }
   };
 
-  const renderCaptionsContent = () => (
-    <div className="h-full flex flex-col gap-2">
-      <TranscriptionDisplay
-        text={currentText}
-        fontSize={settings.font_size}
-      />
+  const historyPanel = (
+    <HistoryDisplay
+      text={historyText}
+      wordCount={captionsCount}
+      fontSize={settings.font_size}
+      apiKey={settings.ai?.api_key}
+      model={GEMINI_MODEL}
+      onIdeaAdded={() => setIdeaGenerationTrigger(prev => prev + 1)}
+      onQuestionsGenerated={addQuestionsToTimeline}
+      translationLanguage={settings.ai?.translation_language}
+      t={t}
+      onAddCommandToChat={(command, text) => {
+        setExternalCommand({ command, text });
+      }}
+      onFinalizeLiveText={finalizeLiveText}
+      offlineTranslations={translations}
+      translationStatus={translationStatus}
+    />
+  );
 
-      <div className="flex-1 min-h-0 overflow-hidden">
-        <HistoryDisplay
-          text={historyText}
-          wordCount={captionsCount}
-          fontSize={settings.font_size}
-          apiKey={settings.ai?.api_key}
-          model={GEMINI_MODEL}
-          onIdeaAdded={() => setIdeaGenerationTrigger(prev => prev + 1)}
-          onQuestionsGenerated={addQuestionsToTimeline}
-          translationLanguage={settings.ai?.translation_language}
-          t={t}
-          onAddCommandToChat={(command, text) => {
-            setExternalCommand({ command, text });
-          }}
-          onFinalizeLiveText={finalizeLiveText}
-          offlineTranslations={translations}
-          translationStatus={translationStatus}
-        />
+  const renderControlBar = (section: 'all' | 'primary' | 'ai') => (
+    <ControlBar
+      section={section}
+      isRunning={isRunning}
+      isLoading={isLoading}
+      status={status}
+      error={error}
+      onStart={startCaptions}
+      onStop={stopCaptions}
+      onClear={clearCaptions}
+      modelPath={settings.model_path}
+      onGenerateSummary={generateSummaryToTimeline}
+      onGenerateQuestions={generateQuestionsToTimeline}
+      isSummaryLoading={isSummaryLoading}
+      isQuestionsLoading={isQuestionsLoading}
+      hasApiKey={!!settings.ai?.api_key}
+      hasTranscript={captionsCount > 0}
+      onInitMeeting={handleInitMeeting}
+      onGenerateGreeting={handleGenerateGreeting}
+      isGreetingLoading={isGreetingLoading}
+      hasMeetingContext={!!settings.ai?.structured_meeting_context || !!settings.ai?.meeting_context}
+      t={t}
+      onAddCommandToChat={(command, text) => {
+        setExternalCommand({ command, text: text || '' });
+      }}
+    />
+  );
+
+  const aiPanel = (
+    <AIPanel
+      timeline={timeline}
+      onDeleteTimelineItem={deleteTimelineItem}
+      onIdeaAdded={() => setIdeaGenerationTrigger(prev => prev + 1)}
+      hasApiKey={!!settings.ai?.api_key}
+      fontSize={settings.font_size}
+      transcriptText={historyText}
+      apiKey={settings.ai?.api_key || ''}
+      model={GEMINI_MODEL}
+      t={t}
+      translationLanguage={settings.ai?.translation_language}
+      chatHistoryStats={chatHistoryStats}
+      useContextOptimization={useContextOptimization}
+      onToggleContextOptimization={setUseContextOptimization}
+      settings={settings}
+      onSettingsChange={saveSettings}
+      externalCommand={externalCommand}
+      onExternalCommandProcessed={() => setExternalCommand(null)}
+      autoSummaryForChat={autoSummaryForChat}
+      onAutoSummaryProcessed={clearAutoSummaryForChat}
+      chatClearSignal={chatClearSignal}
+    />
+  );
+
+  // Wide: captions column (live, history, all controls) beside the chat.
+  const renderCaptionsWide = () => (
+    <div className="flex flex-1 p-3 gap-3 min-h-0">
+      <div className="flex-[5] flex flex-col gap-2 min-w-0 min-h-0">
+        <TranscriptionDisplay text={currentText} fontSize={settings.font_size} />
+        <div className="flex-1 min-h-0 overflow-hidden">{historyPanel}</div>
+        {renderControlBar('all')}
       </div>
+      <div className="flex-[5] flex flex-col min-w-0 min-h-0">{aiPanel}</div>
+    </div>
+  );
 
-      <ControlBar
-        isRunning={isRunning}
-        isLoading={isLoading}
-        status={status}
-        error={error}
-        onStart={startCaptions}
-        onStop={stopCaptions}
-        onClear={clearCaptions}
-        modelPath={settings.model_path}
-        onGenerateSummary={generateSummaryToTimeline}
-        onGenerateQuestions={generateQuestionsToTimeline}
-        isSummaryLoading={isSummaryLoading}
-        isQuestionsLoading={isQuestionsLoading}
-        hasApiKey={!!settings.ai?.api_key}
-        hasTranscript={captionsCount > 0}
-        onInitMeeting={handleInitMeeting}
-        onGenerateGreeting={handleGenerateGreeting}
-        isGreetingLoading={isGreetingLoading}
-        hasMeetingContext={!!settings.ai?.structured_meeting_context || !!settings.ai?.meeting_context}
-        t={t}
-        onAddCommandToChat={(command, text) => {
-          setExternalCommand({ command, text: text || '' });
-        }}
-      />
+  // Narrow: live caption strip with Start/Stop on top, history + AI buttons behind a toggle,
+  // chat fills the rest.
+  const renderCaptionsNarrow = () => (
+    <div className="flex flex-1 flex-col p-2 gap-2 min-h-0">
+      <div className="shrink-0 flex flex-col gap-2">
+        <div className="max-h-36 overflow-y-auto rounded-lg">
+          <TranscriptionDisplay text={currentText} fontSize={settings.font_size} />
+        </div>
+        <div className="flex items-center gap-1.5">
+          {renderControlBar('primary')}
+          <button
+            onClick={() => setShowCaptionTools(v => !v)}
+            className="ml-auto flex items-center gap-1 px-2.5 py-1 text-xs rounded-full text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-[#21262D] transition-colors"
+          >
+            {showCaptionTools ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            {t.history}{captionsCount > 0 && ` · ${captionsCount} ${t.words}`}
+          </button>
+        </div>
+        {error && (
+          <div className="p-2 text-xs text-red-700 bg-red-100 dark:bg-red-900/20 dark:text-red-400 border border-red-200 dark:border-red-900/30 rounded-md">
+            {error}
+          </div>
+        )}
+        {showCaptionTools && (
+          <div className="h-[38vh] flex flex-col gap-2 min-h-0">
+            <div className="flex-1 min-h-0 overflow-hidden">{historyPanel}</div>
+            {renderControlBar('ai')}
+          </div>
+        )}
+      </div>
+      <div className="flex-1 flex flex-col min-h-0">{aiPanel}</div>
     </div>
   );
 
@@ -314,19 +386,19 @@ function App() {
 
   // Simple mode view - only live transcription
   const renderSimpleMode = () => (
-    <div className="flex items-center justify-center h-full p-8">
+    <div className="flex items-center justify-center h-full p-3 sm:p-8">
       <div className="w-full max-w-4xl">
-        <div className="bg-white dark:bg-[#0D1117] rounded-lg shadow-lg p-8 border-2 border-indigo-500">
+        <div className="bg-white dark:bg-[#0D1117] rounded-lg shadow-lg p-4 sm:p-8 border-2 border-indigo-500">
           <div className="text-center">
             <div className="text-sm font-semibold text-indigo-600 dark:text-indigo-400 tracking-wider mb-4">
               Live transcription
             </div>
             <div
-              className="text-gray-800 dark:text-[#E6EDF3] leading-relaxed min-h-[100px] whitespace-pre-wrap lowercase"
+              className="text-gray-900 dark:text-white leading-relaxed min-h-[100px] whitespace-pre-wrap lowercase"
               style={{ fontSize: `${settings.font_size * 1.2}px` }}
             >
               {currentText || (
-                <span className="text-gray-400 dark:text-[#7D8590] italic">
+                <span className="text-gray-500 dark:text-neutral-300 italic">
                   {isRunning ? 'Listening...' : 'Start captions to see live transcription'}
                 </span>
               )}
@@ -339,7 +411,7 @@ function App() {
 
   return (
     <div
-      className={`flex flex-col h-screen bg-gray-100 dark:bg-[#010409] text-gray-900 dark:text-[#E6EDF3] ${settings.text_color ? 'custom-text' : ''} ${seeThrough ? 'see-through' : ''}`}
+      className={`flex flex-col h-screen bg-gray-100 dark:bg-[#010409] text-gray-900 dark:text-white ${settings.text_color ? 'custom-text' : ''} ${seeThrough ? 'see-through' : ''}`}
       style={{ '--bg-alpha': bgAlpha, '--custom-text': settings.text_color } as React.CSSProperties}
     >
       <ResizeHandles />
@@ -357,46 +429,15 @@ function App() {
       {/* Main Content Area */}
       {simpleMode ? (
         renderSimpleMode()
+      ) : activeTab === 'captions' ? (
+        isWide ? renderCaptionsWide() : renderCaptionsNarrow()
       ) : (
-        <div className="flex flex-1 p-2 md:p-3 gap-3 min-h-0">
-          {/* Left side: Content - 5 parts (or full width for knowledge) */}
-          <div className={`flex flex-col min-w-0 min-h-0 ${activeTab === 'knowledge' ? 'flex-1' : 'flex-[5]'}`}>
-            {activeTab === 'captions'
-              ? renderCaptionsContent()
-              : activeTab === 'knowledge'
-                ? renderKnowledgeContent()
-                : activeTab === 'settings'
-                  ? renderSettingsContent()
-                  : renderAboutContent()}
-          </div>
-
-        {/* Right side: AI Panel (Chat) - 5 parts (only for captions tab) */}
-        {activeTab === 'captions' && (
-          <div className="flex-[5] flex flex-col min-h-0 min-w-[400px]">
-            <AIPanel
-              timeline={timeline}
-              onDeleteTimelineItem={deleteTimelineItem}
-              onIdeaAdded={() => setIdeaGenerationTrigger(prev => prev + 1)}
-              hasApiKey={!!settings.ai?.api_key}
-              fontSize={settings.font_size}
-              transcriptText={historyText}
-              apiKey={settings.ai?.api_key || ''}
-              model={GEMINI_MODEL}
-              t={t}
-              translationLanguage={settings.ai?.translation_language}
-              chatHistoryStats={chatHistoryStats}
-              useContextOptimization={useContextOptimization}
-              onToggleContextOptimization={setUseContextOptimization}
-              settings={settings}
-              onSettingsChange={saveSettings}
-              externalCommand={externalCommand}
-              onExternalCommandProcessed={() => setExternalCommand(null)}
-              autoSummaryForChat={autoSummaryForChat}
-              onAutoSummaryProcessed={clearAutoSummaryForChat}
-              chatClearSignal={chatClearSignal}
-            />
-          </div>
-        )}
+        <div className="flex flex-1 flex-col p-2 sm:p-3 min-h-0 min-w-0">
+          {activeTab === 'knowledge'
+            ? renderKnowledgeContent()
+            : activeTab === 'settings'
+              ? renderSettingsContent()
+              : renderAboutContent()}
         </div>
       )}
 

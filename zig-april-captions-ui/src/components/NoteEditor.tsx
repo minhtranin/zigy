@@ -79,7 +79,7 @@ export function NoteEditor({ note, onSave, onDelete, onToggleNominate, t }: Prop
   if (!note) {
     return (
       <div className="flex-1 flex items-center justify-center bg-gray-50 dark:bg-[#010409]">
-        <div className="text-center text-gray-400 dark:text-[#7D8590]">
+        <div className="text-center text-gray-500 dark:text-neutral-300">
           <p className="text-sm">{t.noNotesYet}</p>
           <p className="text-xs mt-1">{t.addFirstNote}</p>
         </div>
@@ -94,7 +94,7 @@ export function NoteEditor({ note, onSave, onDelete, onToggleNominate, t }: Prop
         {/* Save status */}
         <div className="flex items-center gap-2">
           {isSaving && (
-            <span className="text-xs text-gray-400 dark:text-[#7D8590] flex items-center gap-1">
+            <span className="text-xs text-gray-500 dark:text-neutral-300 flex items-center gap-1">
               <Loader2 size={12} className="animate-spin" />
               {t.noteSaving}
             </span>
@@ -115,7 +115,7 @@ export function NoteEditor({ note, onSave, onDelete, onToggleNominate, t }: Prop
             className={`p-1.5 rounded-md transition-colors ${
               note.nominated
                 ? 'text-yellow-500 bg-yellow-50 dark:bg-yellow-900/20 hover:bg-yellow-100 dark:hover:bg-yellow-900/30'
-                : 'text-gray-400 hover:text-yellow-500 hover:bg-gray-100 dark:hover:bg-[#21262D]'
+                : 'text-gray-500 hover:text-yellow-500 hover:bg-gray-100 dark:hover:bg-[#21262D]'
             }`}
             title={note.nominated ? t.unnominateNote : t.nominateNote}
           >
@@ -125,7 +125,7 @@ export function NoteEditor({ note, onSave, onDelete, onToggleNominate, t }: Prop
           {/* Delete button */}
           <button
             onClick={handleDelete}
-            className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition-colors"
+            className="p-1.5 text-gray-500 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md transition-colors"
             title={t.deleteNote}
           >
             <Trash2 size={18} />
@@ -139,7 +139,7 @@ export function NoteEditor({ note, onSave, onDelete, onToggleNominate, t }: Prop
           value={content}
           onChange={(e) => handleContentChange(e.target.value)}
           placeholder={t.knowledgePlaceholder}
-          className="w-full h-full p-4 text-sm bg-transparent text-gray-900 dark:text-[#E6EDF3] placeholder-gray-400 resize-none focus:outline-none"
+          className="w-full h-full p-4 text-sm bg-transparent text-gray-900 dark:text-white placeholder-gray-400 resize-none focus:outline-none"
           spellCheck={false}
         />
       </div>

@@ -25,7 +25,7 @@ export function TabContainer({ tabs, defaultTab }: Props) {
             className={`flex-1 px-3 py-1.5 text-sm font-semibold rounded-md transition-colors duration-200 ${
               activeTab === tab.id
                 ? 'bg-white dark:bg-indigo-600 text-indigo-700 dark:text-white'
-                : 'text-slate-600 dark:text-[#E6EDF3] hover:bg-slate-300/50 dark:hover:bg-[#21262D]'
+                : 'text-slate-800 dark:text-white hover:bg-slate-300/50 dark:hover:bg-[#21262D]'
             }`}
             onClick={() => setActiveTab(tab.id)}
           >
