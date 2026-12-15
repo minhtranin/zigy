@@ -15,6 +15,7 @@ import { GEMINI_MODEL } from './types';
 import { getTranslations } from './translations';
 import { generateMeetingGreeting } from './services/geminiService';
 import { ResizeHandles } from './components/ResizeHandles';
+import { getCurrentWindow } from '@tauri-apps/api/window';
 import './App.css'; // Keep for global styles like scrollbar
 
 function App() {
@@ -68,6 +69,19 @@ function App() {
 
   // Simple mode state - shows only live transcription
   const [simpleMode, setSimpleMode] = useState(false);
+  const [pinned, setPinned] = useState(false);
+
+  const togglePinned = async () => {
+    const next = !pinned;
+    try {
+      const win = getCurrentWindow();
+      await win.setAlwaysOnTop(next);
+      await win.setVisibleOnAllWorkspaces(next);
+      setPinned(next);
+    } catch (e) {
+      console.error('Failed to pin window:', e);
+    }
+  };
 
   // External command state for chat (from transcription action buttons)
   const [externalCommand, setExternalCommand] = useState<{ command: string; text: string } | null>(null);
@@ -324,6 +338,8 @@ function App() {
         t={t}
         simpleMode={simpleMode}
         onToggleSimpleMode={() => setSimpleMode(!simpleMode)}
+        pinned={pinned}
+        onTogglePinned={togglePinned}
       />
 
       {/* Main Content Area */}

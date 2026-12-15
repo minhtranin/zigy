@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { invoke } from '@tauri-apps/api/core';
-import { Minus, Square, X, Maximize2, Loader2 } from 'lucide-react';
+import { Minus, Square, X, Maximize2, Loader2, Pin } from 'lucide-react';
 import { Translations } from '../translations';
 import { useUpdateCheck } from '../hooks/useUpdateCheck';
 
@@ -12,11 +12,14 @@ interface Props {
   t: Translations;
   simpleMode: boolean;
   onToggleSimpleMode: () => void;
+  pinned: boolean;
+  onTogglePinned: () => void;
 }
 
 const isMac = navigator.platform.toLowerCase().includes('mac');
+const isLinux = navigator.platform.toLowerCase().includes('linux');
 
-export function TitleBar({ activeTab, onTabChange, t, simpleMode, onToggleSimpleMode }: Props) {
+export function TitleBar({ activeTab, onTabChange, t, simpleMode, onToggleSimpleMode, pinned, onTogglePinned }: Props) {
   const update = useUpdateCheck();
   const [downloading, setDownloading] = useState(false);
 
@@ -151,6 +154,21 @@ export function TitleBar({ activeTab, onTabChange, t, simpleMode, onToggleSimple
             ) : (
               <span className="text-[11px] font-semibold text-white">↑ {update.latestVersion}</span>
             )}
+          </button>
+        )}
+
+        {/* Pin button: always on top (Linux) */}
+        {isLinux && (
+          <button
+            onClick={onTogglePinned}
+            className={`h-full px-3 transition-colors flex items-center justify-center select-none ${
+              pinned
+                ? 'bg-amber-500 text-white hover:bg-amber-600'
+                : 'hover:bg-gray-200 dark:hover:bg-[#21262D]'
+            }`}
+            title={pinned ? 'Unpin' : 'Pin - keep on top of all windows'}
+          >
+            <Pin size={14} className={pinned ? 'text-white rotate-45' : 'text-gray-600 dark:text-[#E6EDF3]'} />
           </button>
         )}
 
