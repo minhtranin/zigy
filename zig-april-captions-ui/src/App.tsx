@@ -14,6 +14,7 @@ import type { Settings, MeetingContext } from './types';
 import { GEMINI_MODEL } from './types';
 import { getTranslations } from './translations';
 import { generateMeetingGreeting } from './services/geminiService';
+import { ResizeHandles } from './components/ResizeHandles';
 import './App.css'; // Keep for global styles like scrollbar
 
 function App() {
@@ -315,6 +316,7 @@ function App() {
 
   return (
     <div className="flex flex-col h-screen bg-gray-100 dark:bg-[#010409] text-gray-900 dark:text-[#E6EDF3]">
+      <ResizeHandles />
       {/* Title Bar */}
       <TitleBar
         activeTab={activeTab}
