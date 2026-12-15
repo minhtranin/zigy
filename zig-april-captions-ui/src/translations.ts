@@ -122,6 +122,9 @@ export interface Translations {
   // Chat Panel UI
   contextSuggestions: string;
   whatToSayNext: string;
+  missedThat: string;
+  missedThatHint: string;
+  nothingTranscribedYet: string;
   respondToLastPoint: string;
   addMyOpinion: string;
   talkModeHint: string;
@@ -290,6 +293,9 @@ export const translations: Record<AppLanguage, Translations> = {
     // Chat Panel UI
     contextSuggestions: 'Context suggestions',
     whatToSayNext: 'What to say next?',
+    missedThat: 'I missed that — what do I say?',
+    missedThatHint: 'Explain the last few lines of the conversation and give me a script to reply',
+    nothingTranscribedYet: 'Nothing has been transcribed yet. Start captions first.',
     respondToLastPoint: 'Respond to last point',
     addMyOpinion: 'Add my opinion',
     talkModeHint: 'Talk Mode: Type in any language → Natural English',
@@ -484,6 +490,9 @@ export const translations: Record<AppLanguage, Translations> = {
     // Chat Panel UI
     contextSuggestions: 'Gợi ý theo ngữ cảnh',
     whatToSayNext: 'Nói gì tiếp?',
+    missedThat: 'Tôi nghe sót — nên nói gì?',
+    missedThatHint: 'Giải thích vài câu cuối của cuộc trò chuyện và gợi ý câu để trả lời',
+    nothingTranscribedYet: 'Chưa có nội dung nào được ghi lại. Hãy bắt đầu phụ đề trước.',
     respondToLastPoint: 'Phản hồi điểm trước',
     addMyOpinion: 'Thêm ý kiến',
     talkModeHint: 'Chế độ nói: Nhập bằng bất kỳ ngôn ngữ nào → Tiếng Anh tự nhiên',

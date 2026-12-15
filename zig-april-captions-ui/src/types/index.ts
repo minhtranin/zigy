@@ -239,7 +239,7 @@ export interface ChatMessage {
 }
 
 // Chat commands for action buttons
-export type ChatCommandType = '/info' | '/ask' | '/answer' | '/talk' | '/translate' | '/greeting' | '/summary' | '/full-summary' | '/questions' | '/talk-suggestions' | '/ask-about-line';
+export type ChatCommandType = '/info' | '/ask' | '/answer' | '/talk' | '/translate' | '/greeting' | '/summary' | '/full-summary' | '/questions' | '/talk-suggestions' | '/ask-about-line' | '/catch-up';
 
 // Chat session
 export interface ChatSession {

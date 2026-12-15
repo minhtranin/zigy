@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { invoke } from '@tauri-apps/api/core';
-import { Send, Loader2, RefreshCw, MessageCircle, Languages, Globe, Info } from 'lucide-react';
+import { Send, Loader2, RefreshCw, MessageCircle, Languages, Globe, Info, LifeBuoy } from 'lucide-react';
 import { ChatMessage, ChatCommandType, Settings, GEMINI_MODEL, GeminiModel, GeminiResponse } from '../types';
 import { Translations } from '../translations';
 import {
@@ -68,6 +68,8 @@ interface ChatSession {
   summary: string;
   lastCompactedAt: number;
 }
+
+const CATCH_UP_LINES = 12;
 
 interface PromptSuggestion {
   label: string;
@@ -587,7 +589,7 @@ export function ChatPanel({ settings, onSettingsChange, sessionId, fontSize, t, 
 
   const parseCommand = (text: string): { command: ChatCommandType | undefined, args: string } => {
     // Match longer commands first to avoid partial matches (ask-about-line before ask, full-summary before summary)
-    const match = text.match(/^\/(info|ask-about-line|talk-suggestions|translate|greeting|full-summary|summary|questions|answer|talk|ask)(?:\s+(.*))?$/is);
+    const match = text.match(/^\/(info|catch-up|ask-about-line|talk-suggestions|translate|greeting|full-summary|summary|questions|answer|talk|ask)(?:\s+(.*))?$/is);
     if (match) {
       return { command: `/${match[1].toLowerCase()}` as ChatCommandType, args: match[2] || '' };
     }
@@ -719,6 +721,23 @@ If the transcript is short or introductory, just describe what's being talked ab
           case '/talk-suggestions':
             prompt = 'Based on the recent discussion and context, give me 3 short talking points I could say. Keep each point 1-2 sentences max. Format as:\n1. [short talking point]\n2. [short talking point]\n3. [short talking point]\nStart directly with the numbered list.';
             break;
+          case '/catch-up':
+            prompt = `I missed or didn't understand what was just said in the meeting. These are the last lines of the live transcript (speech-to-text, so it may contain recognition errors and has no speaker names):
+"""
+${args}
+"""
+
+Reply in exactly this format, plain text, no markdown:
+
+🗣 What they said:
+[1-2 simple sentences explaining what was said or asked, fixing obvious recognition errors.${appLanguage === 'vi' ? ' Write this part in Vietnamese.' : ''}]
+
+💬 Say this:
+[2-4 sentences in first person that I can read aloud right now, in simple spoken English: answer what was asked, or continue the conversation naturally from there.]
+
+❓ If unsure, ask:
+[One short, polite sentence asking them to clarify or repeat, naming the topic.]`;
+            break;
           case '/ask-about-line':
             prompt = `Generate 5-7 questions I can ask about this statement. Include different types:
 - Simple clarification questions
@@ -767,6 +786,28 @@ Generate questions I can ASK them:`;
     } finally {
       setIsLoading(false);
     }
+  };
+
+  // The transcript state only loads on mount, so read the live lines at click time.
+  const handleCatchUp = async () => {
+    if (isLoading) return;
+    let lines: string[] = [];
+    try {
+      lines = await invoke<string[]>('get_transcript');
+    } catch (e) {
+      console.error('Failed to read transcript:', e);
+    }
+    const recent = lines.slice(-CATCH_UP_LINES).join('\n').trim();
+    if (!recent) {
+      saveSession([...messages, {
+        id: crypto.randomUUID(),
+        role: 'system',
+        content: t.nothingTranscribedYet,
+        timestamp: Date.now(),
+      }], summary);
+      return;
+    }
+    handleSend(`/catch-up ${recent}`);
   };
 
   const handleSuggestionClick = (suggestion: PromptSuggestion) => {
@@ -1044,6 +1085,15 @@ Generate questions I can ASK them:`;
 
       {/* Input with Talk Mode toggle */}
       <div className="border-t border-gray-200 dark:border-[#30363D] p-3">
+        <button
+          onClick={handleCatchUp}
+          disabled={isLoading || !apiKey}
+          title={t.missedThatHint}
+          className="w-full mb-2 px-3 py-2 flex items-center justify-center gap-2 text-sm font-medium rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/50 transition-colors disabled:opacity-50"
+        >
+          {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <LifeBuoy className="w-4 h-4" />}
+          <span>{t.missedThat}</span>
+        </button>
         <div className="flex gap-2">
           {/* Chat Mode Toggle - 3 modes: Script, Info, Talk */}
           <button
