@@ -76,18 +76,7 @@ export function TitleBar({ activeTab, onTabChange, t, simpleMode, onToggleSimple
 
   return (
     <div className="h-8 bg-white dark:bg-[#161B22] border-b border-gray-200 dark:border-[#30363D] flex items-center justify-between select-none">
-      {/* Left side: Logo and Tabs */}
-      <div className="flex items-center gap-1 h-full">
-        {/* App name - draggable */}
-        <div
-          className="flex items-center h-full px-3 cursor-default"
-          data-tauri-drag-region
-        >
-          <span className="text-sm font-semibold text-indigo-600 dark:text-indigo-400">
-            {t.appName}
-          </span>
-        </div>
-
+      <div className="flex items-center gap-1 h-full pl-1.5">
         {/* Tabs: icons only when narrow, labels from the sm breakpoint up */}
         <div className="flex gap-0.5">
           {tabs.map(({ id, label, Icon }) => (

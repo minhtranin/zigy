@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { invoke } from '@tauri-apps/api/core';
-import { Send, Loader2, RefreshCw, MessageCircle, Languages, Globe, Info, LifeBuoy } from 'lucide-react';
+import { Send, Loader2, RefreshCw, MessageCircle, Languages, Globe, Info, LifeBuoy, WandSparkles } from 'lucide-react';
 import { ChatMessage, ChatCommandType, Settings, GEMINI_MODEL, GeminiModel, GeminiResponse } from '../types';
 import { Translations } from '../translations';
 import {
@@ -371,6 +371,15 @@ const DEFAULT_SUGGESTIONS: PromptSuggestion[] = [
 ];
 
 // Response-based suggestions (shown after AI responds - for follow-up actions)
+const REFINE_MENU_WIDTH = 80;
+
+const REWRITE_ACTIONS = [
+  { label: 'Shorter', prompt: 'Make this shorter and more concise' },
+  { label: 'Casual', prompt: 'Rewrite this in a more casual, friendly tone' },
+  { label: 'Formal', prompt: 'Rewrite this in a more formal, professional tone' },
+  { label: 'Details', prompt: 'Expand on this with more details' },
+];
+
 const RESPONSE_SUGGESTIONS: PromptSuggestion[] = [
   { label: 'Another way', prompt: 'Give me another way to say that', icon: '🔄' },
   { label: '1 vs 1', prompt: 'Make that more direct and personal, addressing one person casually (use "you", "bro", "mate" - like talking 1-on-1 instead of to a group)', icon: '👥' },
@@ -387,6 +396,7 @@ export function ChatPanel({ settings, onSettingsChange, sessionId, fontSize, t, 
   const [isLoadingDynamic, setIsLoadingDynamic] = useState(false);
   const [transcriptText, setTranscriptText] = useState('');
   const [translatingId, setTranslatingId] = useState<string | null>(null);
+  const [refineMenuPos, setRefineMenuPos] = useState<React.CSSProperties>({});
   const [currentTips, setCurrentTips] = useState<string[]>([]);
   const [useExternalKnowledge, setUseExternalKnowledge] = useState(
     settings.ai?.use_external_knowledge || false
@@ -882,6 +892,14 @@ Generate questions I can ASK them:`;
     });
   };
 
+  // Fixed-positioned so the rewrite menu can sit right of the button, outside the bubble and the
+  // scrolling list, instead of covering the message text.
+  const handleRefineHover = (e: React.MouseEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const left = Math.min(r.right, window.innerWidth - REFINE_MENU_WIDTH - 8);
+    setRefineMenuPos(r.bottom > 150 ? { left, bottom: window.innerHeight - r.bottom } : { left, top: r.top });
+  };
+
   // Get current suggestions based on state
   const currentSuggestions = hasLastResponse ? RESPONSE_SUGGESTIONS : DEFAULT_SUGGESTIONS;
 
@@ -926,7 +944,7 @@ Generate questions I can ASK them:`;
         )}
 
         {messages.map((msg) => (
-          <div key={msg.id} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'} ${msg.role === 'assistant' ? 'group' : ''}`}>
+          <div key={msg.id} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             <div
               className={`max-w-[85%] rounded-lg px-3 py-2 ${
                 msg.role === 'user'
@@ -941,59 +959,47 @@ Generate questions I can ASK them:`;
               <div className="whitespace-pre-wrap break-words">{msg.content}</div>
               <div className="flex items-center justify-between mt-1">
                 <span className="text-xs opacity-50">{formatTime(msg.timestamp)}</span>
-                {msg.role === 'assistant' && !msg.content.startsWith('📝') && (
-                  <button
-                    onClick={() => handleTranslateMessage(msg.id, msg.content)}
-                    disabled={translatingId === msg.id || !apiKey}
-                    className="text-xs opacity-50 hover:opacity-100 flex items-center gap-1 disabled:opacity-30"
-                    title={`${t.translateToLanguage} → ${translateLanguage}`}
-                  >
-                    {translatingId === msg.id ? (
-                      <Loader2 size={12} className="animate-spin" />
-                    ) : (
-                      <Globe size={12} />
-                    )}
-                  </button>
-                )}
-              </div>
-              
-              {/* Quick Actions - show on hover for assistant messages */}
-              {msg.role === 'assistant' && !msg.content.startsWith('📋') && !msg.content.startsWith('📝') && (
-                <div className="flex flex-wrap gap-1 mt-2 pt-2 border-t border-gray-200 dark:border-[#30363D] opacity-0 group-hover:opacity-100 transition-opacity">
-                  <button
-                    onClick={() => handleSend(`Make this shorter and more concise: "${msg.content}"`)}
-                    disabled={isLoading || !apiKey}
-                    className="px-1.5 py-0.5 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-800 dark:text-neutral-300 rounded hover:bg-slate-300 dark:hover:bg-[#30363D] disabled:opacity-30"
-                    title="Make shorter"
-                  >
-                    ✂️ Shorter
-                  </button>
-                  <button
-                    onClick={() => handleSend(`Rewrite this in a more casual, friendly tone: "${msg.content}"`)}
-                    disabled={isLoading || !apiKey}
-                    className="px-1.5 py-0.5 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-800 dark:text-neutral-300 rounded hover:bg-slate-300 dark:hover:bg-[#30363D] disabled:opacity-30"
-                    title="Make casual"
-                  >
-                    😊 Casual
-                  </button>
-                  <button
-                    onClick={() => handleSend(`Rewrite this in a more formal, professional tone: "${msg.content}"`)}
-                    disabled={isLoading || !apiKey}
-                    className="px-1.5 py-0.5 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-800 dark:text-neutral-300 rounded hover:bg-slate-300 dark:hover:bg-[#30363D] disabled:opacity-30"
-                    title="Make formal"
-                  >
-                    👔 Formal
-                  </button>
-                  <button
-                    onClick={() => handleSend(`Expand on this with more details: "${msg.content}"`)}
-                    disabled={isLoading || !apiKey}
-                    className="px-1.5 py-0.5 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-800 dark:text-neutral-300 rounded hover:bg-slate-300 dark:hover:bg-[#30363D] disabled:opacity-30"
-                    title="Add more details"
-                  >
-                    ➕ Details
-                  </button>
+                <div className="flex items-center gap-2">
+                  {msg.role === 'assistant' && !msg.content.startsWith('📝') && (
+                    <button
+                      onClick={() => handleTranslateMessage(msg.id, msg.content)}
+                      disabled={translatingId === msg.id || !apiKey}
+                      className="text-xs opacity-50 hover:opacity-100 flex items-center gap-1 disabled:opacity-30"
+                      title={`${t.translateToLanguage} → ${translateLanguage}`}
+                    >
+                      {translatingId === msg.id ? (
+                        <Loader2 size={12} className="animate-spin" />
+                      ) : (
+                        <Globe size={12} />
+                      )}
+                    </button>
+                  )}
+                  {msg.role === 'assistant' && !msg.content.startsWith('📋') && !msg.content.startsWith('📝') && (
+                    <div className="relative group/refine flex" onMouseEnter={handleRefineHover}>
+                      <button className="opacity-50 hover:opacity-100 group-hover/refine:opacity-100" aria-label="Rewrite">
+                        <WandSparkles size={12} />
+                      </button>
+                      <div
+                        className="fixed z-50 pl-1 hidden group-hover/refine:block group-focus-within/refine:block"
+                        style={{ ...refineMenuPos, width: REFINE_MENU_WIDTH }}
+                      >
+                        <div className="flex flex-col py-1 rounded-md border border-gray-200 dark:border-[#30363D] bg-white dark:bg-[#161B22] shadow-lg">
+                          {REWRITE_ACTIONS.map(({ label, prompt }) => (
+                            <button
+                              key={label}
+                              onClick={() => handleSend(`${prompt}: "${msg.content}"`)}
+                              disabled={isLoading || !apiKey}
+                              className="px-2.5 py-1 text-xs text-left whitespace-nowrap hover:bg-gray-100 dark:hover:bg-[#21262D] disabled:opacity-30"
+                            >
+                              {label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
-              )}
+              </div>
             </div>
           </div>
         ))}
