@@ -7,6 +7,7 @@ import {
   KnowledgeEntry,
   GeminiModel,
   GeminiResponse,
+  GEMINI_MODEL,
 } from '../types';
 
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
@@ -44,7 +45,7 @@ Chat history to compress:`;
 async function generateContextSummary(
   oldContext: string,
   apiKey: string,
-  model: GeminiModel = 'gemini-2.5-flash'
+  model: GeminiModel = GEMINI_MODEL
 ): Promise<string> {
   if (!apiKey || !oldContext.trim()) {
     return '';
@@ -92,7 +93,7 @@ async function generateContextSummary(
 // Build compressed context for API calls
 export async function buildCompressedContext(
   apiKey: string,
-  model: GeminiModel = 'gemini-2.5-flash',
+  model: GeminiModel = GEMINI_MODEL,
   targetTokenLimit: number = DEFAULT_TOKEN_LIMIT,
   recentMessageCount: number = DEFAULT_RECENT_MESSAGE_COUNT,
   meetingContext?: string
@@ -266,7 +267,7 @@ export async function clearAllContext(): Promise<void> {
 // Create a session snapshot before clearing (for session boundaries)
 export async function createSessionSnapshot(
   apiKey: string,
-  model: GeminiModel = 'gemini-2.5-flash'
+  model: GeminiModel = GEMINI_MODEL
 ): Promise<ContextSnapshot | null> {
   if (!apiKey) {
     return null;

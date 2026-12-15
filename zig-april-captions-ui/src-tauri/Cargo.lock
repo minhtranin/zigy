@@ -5819,7 +5819,7 @@ dependencies = [
 
 [[package]]
 name = "zig-april-captions-ui"
-version = "1.0.6"
+version = "1.0.7"
 dependencies = [
  "block",
  "dirs 5.0.1",

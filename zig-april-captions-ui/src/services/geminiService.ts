@@ -1,4 +1,4 @@
-import { GeminiModel, GeminiResponse } from '../types';
+import { GEMINI_MODEL, GeminiModel, GeminiResponse } from '../types';
 import { buildCompressedContext, buildContextString, addChatEntry } from './contextService';
 
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
@@ -134,7 +134,7 @@ Use bullet points for clarity when appropriate.`;
 export async function generateSummary(
   transcriptText: string,
   apiKey: string,
-  model: GeminiModel = 'gemini-2.5-flash'
+  model: GeminiModel = GEMINI_MODEL
 ): Promise<string> {
   if (!apiKey) {
     throw new Error('API key is required');
@@ -189,7 +189,7 @@ export async function generateSummary(
 export async function generateQuestions(
   transcriptText: string,
   apiKey: string,
-  model: GeminiModel = 'gemini-2.5-flash'
+  model: GeminiModel = GEMINI_MODEL
 ): Promise<string[]> {
   if (!apiKey) {
     throw new Error('API key is required');
@@ -257,7 +257,7 @@ export async function generateAskResponse(
   transcriptText: string,
   knowledgeContext: string,
   apiKey: string,
-  model: GeminiModel = 'gemini-2.5-flash'
+  model: GeminiModel = GEMINI_MODEL
 ): Promise<string> {
   if (!apiKey) {
     throw new Error('API key is required');
@@ -322,7 +322,7 @@ export async function generateAnswerResponse(
   transcriptText: string,
   knowledgeContext: string,
   apiKey: string,
-  model: GeminiModel = 'gemini-2.5-flash'
+  model: GeminiModel = GEMINI_MODEL
 ): Promise<string> {
   if (!apiKey) {
     throw new Error('API key is required');
@@ -396,7 +396,7 @@ export async function generateIdeaScript(
   transcriptText: string,
   knowledgeContext: string,
   apiKey: string,
-  model: GeminiModel = 'gemini-2.5-flash',
+  model: GeminiModel = GEMINI_MODEL,
   translationLanguage?: string
 ): Promise<{ title: string; script: string }> {
   if (!apiKey) {
@@ -500,7 +500,7 @@ export async function generateTalkScript(
   transcriptText: string,
   knowledgeContext: string,
   apiKey: string,
-  model: GeminiModel = 'gemini-2.5-flash'
+  model: GeminiModel = GEMINI_MODEL
 ): Promise<{ title: string; script: string }> {
   if (!apiKey) {
     throw new Error('API key is required');
@@ -574,7 +574,7 @@ export async function generateClarifyingQuestions(
   specificLine: string,
   transcriptText: string,
   apiKey: string,
-  model: GeminiModel = 'gemini-2.5-flash'
+  model: GeminiModel = GEMINI_MODEL
 ): Promise<string[]> {
   if (!apiKey) {
     throw new Error('API key is required');
@@ -660,7 +660,7 @@ export async function translateText(
   text: string,
   targetLanguage: string,
   apiKey: string,
-  model: GeminiModel = 'gemini-2.5-flash'
+  model: GeminiModel = GEMINI_MODEL
 ): Promise<string> {
   if (!apiKey) {
     throw new Error('API key is required');
@@ -723,7 +723,7 @@ export async function validateApiKey(apiKey: string): Promise<boolean> {
   if (!apiKey) return false;
 
   try {
-    const url = `${GEMINI_API_BASE}/gemini-2.5-flash:generateContent?key=${apiKey}`;
+    const url = `${GEMINI_API_BASE}/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
     const response = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -745,7 +745,7 @@ export async function validateApiKey(apiKey: string): Promise<boolean> {
 // Generate summary using compressed context (token optimized)
 export async function generateSummaryWithContext(
   apiKey: string,
-  model: GeminiModel = 'gemini-2.5-flash',
+  model: GeminiModel = GEMINI_MODEL,
   meetingContext?: string
 ): Promise<string> {
   if (!apiKey) {
@@ -812,7 +812,7 @@ Generate a summary of the conversation above:`;
 // Generate questions using compressed context (token optimized)
 export async function generateQuestionsWithContext(
   apiKey: string,
-  model: GeminiModel = 'gemini-2.5-flash',
+  model: GeminiModel = GEMINI_MODEL,
   meetingContext?: string
 ): Promise<string[]> {
   if (!apiKey) {
@@ -891,7 +891,7 @@ Based on the conversation above, generate 3 smart questions:`;
 export async function generateIdeaScriptWithContext(
   rawContent: string,
   apiKey: string,
-  model: GeminiModel = 'gemini-2.5-flash',
+  model: GeminiModel = GEMINI_MODEL,
   meetingContext?: string
 ): Promise<{ title: string; script: string }> {
   if (!apiKey) {
@@ -975,7 +975,7 @@ SCRIPT: [your corrected speaking script here]`;
 export async function generateAnswerWithContext(
   question: string,
   apiKey: string,
-  model: GeminiModel = 'gemini-2.5-flash',
+  model: GeminiModel = GEMINI_MODEL,
   meetingContext?: string
 ): Promise<string> {
   if (!apiKey) {
@@ -1046,7 +1046,7 @@ Generate a natural speaking script to answer this question:`;
 export async function generateTalkScriptWithContext(
   specificLine: string,
   apiKey: string,
-  model: GeminiModel = 'gemini-2.5-flash',
+  model: GeminiModel = GEMINI_MODEL,
   meetingContext?: string
 ): Promise<{ title: string; script: string }> {
   if (!apiKey) {
@@ -1122,7 +1122,7 @@ Generate a natural speaking script that relates to this line and contributes to 
 export async function generateClarifyingQuestionsWithContext(
   specificLine: string,
   apiKey: string,
-  model: GeminiModel = 'gemini-2.5-flash',
+  model: GeminiModel = GEMINI_MODEL,
   meetingContext?: string
 ): Promise<string[]> {
   if (!apiKey) {
@@ -1205,7 +1205,7 @@ export async function generateMeetingGreeting(
   meetingContext: string | undefined,
   _transcriptText: string,
   apiKey: string,
-  model: GeminiModel = 'gemini-2.5-flash'
+  model: GeminiModel = GEMINI_MODEL
 ): Promise<{ title: string; script: string }> {
   if (!apiKey) {
     throw new Error('API key is required');

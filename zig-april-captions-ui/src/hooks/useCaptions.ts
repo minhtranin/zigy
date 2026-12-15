@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
-import { CaptionEvent, Settings, SummaryState, QuestionsState, TimelineItem, IdeaEntry, ChatHistoryStats, ChatHistoryEntry } from '../types';
+import { CaptionEvent, Settings, SummaryState, QuestionsState, TimelineItem, IdeaEntry, ChatHistoryStats, ChatHistoryEntry, GEMINI_MODEL } from '../types';
 import { generateSummary, generateQuestions, generateSummaryWithContext, generateQuestionsWithContext } from '../services/geminiService';
 import { addChatEntry, getChatHistoryStats, createSessionSnapshot } from '../services/contextService';
 import { startLiveTranslation, stopLiveTranslation, translateText } from '../services/geminiLiveTranslation';
@@ -429,7 +429,7 @@ export function useCaptions() {
       if (globalHistory.length > 0 && settings.ai?.api_key) {
         createSessionSnapshot(
           settings.ai.api_key,
-          settings.ai.model || 'gemini-3.1-flash-lite-preview'
+          GEMINI_MODEL
         ).then(() => {
           console.log('Created session snapshot');
         }).catch((e) => {
@@ -542,7 +542,7 @@ export function useCaptions() {
       const content = await generateSummary(
         historyText,
         settings.ai.api_key,
-        settings.ai.model || 'gemini-3.1-flash-lite-preview'
+        GEMINI_MODEL
       );
       setSummary({
         content,
@@ -587,7 +587,7 @@ export function useCaptions() {
       const suggestedQuestions = await generateQuestions(
         historyText,
         settings.ai.api_key,
-        settings.ai.model || 'gemini-3.1-flash-lite-preview'
+        GEMINI_MODEL
       );
       setQuestions({
         questions: suggestedQuestions,
@@ -688,7 +688,7 @@ export function useCaptions() {
       // Always use context-aware version (includes old summaries via snapshot)
       const content = await generateSummaryWithContext(
         settings.ai.api_key,
-        settings.ai.model || 'gemini-3.1-flash-lite-preview',
+        GEMINI_MODEL,
         settings.ai.meeting_context
       );
 
@@ -739,7 +739,7 @@ export function useCaptions() {
         // Use context-aware version (token optimized)
         suggestedQuestions = await generateQuestionsWithContext(
           settings.ai.api_key,
-          settings.ai.model || 'gemini-3.1-flash-lite-preview',
+          GEMINI_MODEL,
           settings.ai.meeting_context
         );
       } else {
@@ -747,7 +747,7 @@ export function useCaptions() {
         suggestedQuestions = await generateQuestions(
           historyText,
           settings.ai.api_key,
-          settings.ai.model || 'gemini-3.1-flash-lite-preview'
+          GEMINI_MODEL
         );
         // Save to chat history manually since original doesn't do it
         await addChatEntry('question', suggestedQuestions.join('\n'), { source: 'generated' });
@@ -846,7 +846,7 @@ export function useCaptions() {
           // Generate summary to timeline
           const content = await generateSummaryWithContext(
             settings.ai.api_key,
-            settings.ai.model || 'gemini-3.1-flash-lite-preview',
+            GEMINI_MODEL,
             settings.ai.meeting_context
           );
 
@@ -868,7 +868,7 @@ export function useCaptions() {
           // Create snapshot and clear (reuse clearCaptions logic but without the snapshot call since we just created one)
           await createSessionSnapshot(
             settings.ai.api_key,
-            settings.ai.model || 'gemini-3.1-flash-lite-preview'
+            GEMINI_MODEL
           );
 
           // Clear UI and backend

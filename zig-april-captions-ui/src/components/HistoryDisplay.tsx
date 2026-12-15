@@ -7,7 +7,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import type { GeminiModel, TranslationLanguage } from '../types';
-import { TRANSLATION_LANGUAGES } from '../types';
+import { GEMINI_MODEL, TRANSLATION_LANGUAGES } from '../types';
 import { Translations } from '../translations';
 
 interface Props {
@@ -58,7 +58,7 @@ export function HistoryDisplay({
   wordCount,
   fontSize,
   apiKey,
-  model = 'gemini-2.0-flash',
+  model = GEMINI_MODEL,
   onIdeaAdded: _onIdeaAdded,
   onQuestionsGenerated: _onQuestionsGenerated,
   translationLanguage = 'vi',

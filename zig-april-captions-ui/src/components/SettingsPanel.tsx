@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { open, save } from '@tauri-apps/plugin-dialog';
-import { Settings, GeminiModel, TranslationLanguage, TRANSLATION_LANGUAGES, AppLanguage } from '../types';
+import { Settings, GEMINI_MODEL, GeminiModel, TranslationLanguage, TRANSLATION_LANGUAGES, AppLanguage } from '../types';
 import { Translations } from '../translations';
 
 interface Props {
@@ -81,7 +81,7 @@ export function SettingsPanel({
       ...settings,
       ai: {
         api_key: apiKey,
-        model: settings.ai?.model || 'gemini-3.1-flash-lite-preview',
+        model: GEMINI_MODEL,
         translation_language: settings.ai?.translation_language,
       },
     });
@@ -103,7 +103,7 @@ export function SettingsPanel({
       ...settings,
       ai: {
         api_key: settings.ai?.api_key || '',
-        model: settings.ai?.model || 'gemini-3.1-flash-lite-preview',
+        model: GEMINI_MODEL,
         translation_language: language,
       },
     });
@@ -168,15 +168,11 @@ export function SettingsPanel({
 
         <SettingRow label={`${t.aiModel}:`}>
           <select
-            value={settings.ai?.model || 'gemini-3.1-flash-lite-preview'}
+            value={GEMINI_MODEL}
             onChange={(e) => handleModelChange(e.target.value as GeminiModel)}
             className="w-full px-3 py-2 text-sm bg-gray-100 dark:bg-[#0D1117] border border-gray-300 dark:border-[#30363D] rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 appearance-none"
           >
-            <option value="gemini-3.1-flash-lite-preview">Gemini 3.1 Flash-Lite Preview (Recommended)</option>
-            <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
-            <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite (Fast)</option>
-            <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
-            <option value="gemini-2.5-pro">Gemini 2.5 Pro (Best Quality)</option>
+            <option value={GEMINI_MODEL}>Gemini 3.8 Flash</option>
           </select>
         </SettingRow>
 

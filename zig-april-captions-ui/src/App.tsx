@@ -11,6 +11,7 @@ import { ControlBar } from './components/ControlBar';
 import { TitleBar } from './components/TitleBar';
 import { InitMeetingModal } from './components/InitMeetingModal';
 import type { Settings, MeetingContext } from './types';
+import { GEMINI_MODEL } from './types';
 import { getTranslations } from './translations';
 import { generateMeetingGreeting } from './services/geminiService';
 import './App.css'; // Keep for global styles like scrollbar
@@ -164,7 +165,7 @@ function App() {
       ai: {
         ...settings.ai,
         api_key: settings.ai?.api_key || '',
-        model: settings.ai?.model || 'gemini-3.1-flash-lite-preview',
+        model: GEMINI_MODEL,
         meeting_context: context,
         structured_meeting_context: structuredContext,
       }
@@ -181,7 +182,7 @@ function App() {
         settings.ai.meeting_context,
         historyText,
         settings.ai.api_key,
-        settings.ai.model
+        GEMINI_MODEL
       );
 
       // Add to chat history (timeline)
@@ -219,7 +220,7 @@ function App() {
           wordCount={captionsCount}
           fontSize={settings.font_size}
           apiKey={settings.ai?.api_key}
-          model={settings.ai?.model}
+          model={GEMINI_MODEL}
           onIdeaAdded={() => setIdeaGenerationTrigger(prev => prev + 1)}
           onQuestionsGenerated={addQuestionsToTimeline}
           translationLanguage={settings.ai?.translation_language}
@@ -350,7 +351,7 @@ function App() {
               fontSize={settings.font_size}
               transcriptText={historyText}
               apiKey={settings.ai?.api_key || ''}
-              model={settings.ai?.model || 'gemini-3.1-flash-lite-preview'}
+              model={GEMINI_MODEL}
               t={t}
               translationLanguage={settings.ai?.translation_language}
               chatHistoryStats={chatHistoryStats}

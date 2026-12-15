@@ -180,7 +180,7 @@ pub struct AISettings {
 }
 
 fn default_model() -> String {
-    "gemini-2.5-flash".to_string()
+    "gemini-3.8-flash".to_string()
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

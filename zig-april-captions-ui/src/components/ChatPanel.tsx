@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { Send, Loader2, RefreshCw, MessageCircle, Languages, Globe, Info } from 'lucide-react';
-import { ChatMessage, ChatCommandType, Settings, GeminiModel, GeminiResponse } from '../types';
+import { ChatMessage, ChatCommandType, Settings, GEMINI_MODEL, GeminiModel, GeminiResponse } from '../types';
 import { Translations } from '../translations';
 import {
   generateSummaryWithContext,
@@ -414,7 +414,7 @@ export function ChatPanel({ settings, onSettingsChange, sessionId, fontSize, t, 
   }, []);
 
   const apiKey = settings.ai?.api_key || '';
-  const model = settings.ai?.model || 'gemini-3.1-flash-lite-preview';
+  const model = GEMINI_MODEL;
   const translateLanguage = settings.ai?.translation_language || 'Vietnamese';
   const appLanguage = settings.language || 'en';
 
@@ -834,7 +834,7 @@ Generate questions I can ASK them:`;
       ai: {
         ...settings.ai,
         api_key: settings.ai?.api_key || '',
-        model: settings.ai?.model || 'gemini-3.1-flash-lite-preview',
+        model: GEMINI_MODEL,
         translation_language: settings.ai?.translation_language,
         use_external_knowledge: checked,
       },
@@ -855,11 +855,7 @@ Generate questions I can ASK them:`;
             className="text-xs px-2 py-1 border rounded-md focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer bg-gray-100 text-gray-700 border-gray-300 dark:bg-[#21262D] dark:text-[#E6EDF3] dark:border-[#30363D]"
             style={{ colorScheme: settings.theme === 'light' ? 'light' : 'dark' }}
           >
-            <option value="gemini-2.5-flash" className="dark:bg-[#21262D] dark:text-[#E6EDF3]">Flash 2.5</option>
-            <option value="gemini-2.5-flash-lite" className="dark:bg-[#21262D] dark:text-[#E6EDF3]">Flash 2.5 Lite</option>
-            <option value="gemini-3.1-flash-lite-preview" className="dark:bg-[#21262D] dark:text-[#E6EDF3]">Flash 3.1 Lite</option>
-            <option value="gemini-2.5-pro" className="dark:bg-[#21262D] dark:text-[#E6EDF3]">Pro 2.5</option>
-            <option value="gemini-2.0-flash" className="dark:bg-[#21262D] dark:text-[#E6EDF3]">Flash 2.0</option>
+            <option value={GEMINI_MODEL} className="dark:bg-[#21262D] dark:text-[#E6EDF3]">Flash 3.8</option>
           </select>
           {currentTips.length > 0 && messages.length > 0 && (
             <span className="text-xs text-amber-700 dark:text-yellow-500 italic hidden sm:inline">Tips: {currentTips.join(' • ')}</span>

@@ -24,13 +24,9 @@ export interface AISettings {
   use_external_knowledge?: boolean; // Allow AI to use general knowledge beyond context (default: false)
 }
 
-export type GeminiModel =
-  | 'gemini-2.5-flash'
-  | 'gemini-2.5-flash-lite'
-  | 'gemini-2.0-flash'
-  | 'gemini-2.5-pro'
-  | 'gemini-1.5-pro'
-  | 'gemini-3.1-flash-lite-preview';
+export const GEMINI_MODEL = 'gemini-3.8-flash';
+
+export type GeminiModel = typeof GEMINI_MODEL;
 
 export type AppLanguage = 'en' | 'vi';
 
