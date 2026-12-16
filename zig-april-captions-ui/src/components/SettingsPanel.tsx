@@ -248,7 +248,7 @@ export function SettingsPanel({
         <SettingRow label={`${t.fontSize}: ${settings.font_size}px`}>
           <input
             type="range"
-            min="14"
+            min="11"
             max="48"
             value={settings.font_size}
             onChange={(e) => onSettingsChange({ ...settings, font_size: parseInt(e.target.value) })}
@@ -260,7 +260,7 @@ export function SettingsPanel({
           <SettingRow label={`${t.windowOpacity}: ${Math.round((settings.window_opacity ?? 1) * 100)}%`}>
             <input
               type="range"
-              min="10"
+              min="0"
               max="100"
               value={Math.round((settings.window_opacity ?? 1) * 100)}
               onChange={(e) => onSettingsChange({ ...settings, window_opacity: parseInt(e.target.value) / 100 })}

@@ -126,6 +126,7 @@ export interface Translations {
   contextSuggestions: string;
   whatToSayNext: string;
   missedThat: string;
+  saySomething: string;
   suggestions: string;
   aiTools: string;
   missedThatHint: string;
@@ -137,8 +138,6 @@ export interface Translations {
   talkModePlaceholder: string;
   infoModePlaceholder: string;
   askMeAnything: string;
-  meetingAssistant: string;
-  trySuggestion: string;
   translateToLanguage: string;
   allowGeneralKnowledge: string;
   generalKnowledge: string;
@@ -305,6 +304,7 @@ export const translations: Record<AppLanguage, Translations> = {
     contextSuggestions: 'Context suggestions',
     whatToSayNext: 'What to say next?',
     missedThat: 'I missed that',
+    saySomething: 'Say something',
     suggestions: 'Suggestions',
     aiTools: 'AI tools',
     missedThatHint: 'Explain the last few lines of the conversation and give me a script to reply',
@@ -316,8 +316,6 @@ export const translations: Record<AppLanguage, Translations> = {
     talkModePlaceholder: 'Type in any language → English for speaking...',
     infoModePlaceholder: 'Ask questions about the conversation...',
     askMeAnything: 'Ask me anything...',
-    meetingAssistant: 'Meeting Assistant',
-    trySuggestion: 'Try a suggestion or type your message',
     translateToLanguage: 'Translate',
     allowGeneralKnowledge: 'Allow general knowledge',
     generalKnowledge: 'General Knowledge',
@@ -510,6 +508,7 @@ export const translations: Record<AppLanguage, Translations> = {
     contextSuggestions: 'Gợi ý theo ngữ cảnh',
     whatToSayNext: 'Nói gì tiếp?',
     missedThat: 'Tôi nghe sót',
+    saySomething: 'Nói gì đây',
     suggestions: 'Gợi ý',
     aiTools: 'Công cụ AI',
     missedThatHint: 'Giải thích vài câu cuối của cuộc trò chuyện và gợi ý câu để trả lời',
@@ -521,8 +520,6 @@ export const translations: Record<AppLanguage, Translations> = {
     talkModePlaceholder: 'Nhập bằng bất kỳ ngôn ngữ nào → Tiếng Anh để nói...',
     infoModePlaceholder: 'Đặt câu hỏi về cuộc hội thoại...',
     askMeAnything: 'Hỏi tôi bất cứ điều gì...',
-    meetingAssistant: 'Trợ lý cuộc họp',
-    trySuggestion: 'Thử một gợi ý hoặc nhập tin nhắn',
     translateToLanguage: 'Dịch',
     allowGeneralKnowledge: 'Cho phép sử dụng kiến thức ngoài',
     generalKnowledge: 'Kiến thức chung',

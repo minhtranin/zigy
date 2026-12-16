@@ -1,4 +1,5 @@
-import { Sparkles } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { MoreVertical, Play, Sparkles, Square } from 'lucide-react';
 import { Translations } from '../translations';
 
 interface Props {
@@ -24,8 +25,9 @@ interface Props {
   hasMeetingContext: boolean;
   // Send commands to chat
   onAddCommandToChat?: (command: string, text?: string) => void;
-  // 'primary' = bare buttons for the narrow layout, 'all' = boxed with the error message
-  section?: 'all' | 'primary';
+  // 'compact' = Start/Stop icon plus a hover menu for the narrow layout, 'all' = boxed with the error message
+  section?: 'all' | 'compact';
+  extraMenuItems?: ReactNode;
 }
 
 export function ControlBar({
@@ -49,6 +51,7 @@ export function ControlBar({
   hasMeetingContext,
   onAddCommandToChat,
   section = 'all',
+  extraMenuItems,
 }: Props) {
   const canStart = !isRunning && !isLoading && modelPath;
   const canGenerateAI = hasApiKey && hasTranscript;
@@ -70,18 +73,6 @@ export function ControlBar({
   const handleFullSummary = () => {
     if (onAddCommandToChat) {
       onAddCommandToChat('/full-summary', '');
-    }
-  };
-
-  const handleQuestions = () => {
-    if (onAddCommandToChat) {
-      onAddCommandToChat('/questions', '');
-    }
-  };
-
-  const handleTalkSuggestions = () => {
-    if (onAddCommandToChat) {
-      onAddCommandToChat('/talk-suggestions', '');
     }
   };
 
@@ -137,15 +128,6 @@ export function ControlBar({
 
       <button
         className="w-full px-3 py-1 text-xs text-left whitespace-nowrap hover:bg-gray-100 dark:hover:bg-[#21262D] disabled:opacity-40 disabled:cursor-not-allowed"
-        onClick={handleTalkSuggestions}
-        disabled={!canGenerateAI}
-        title="Get short talking points about recent discussion"
-      >
-        Talk
-      </button>
-
-      <button
-        className="w-full px-3 py-1 text-xs text-left whitespace-nowrap hover:bg-gray-100 dark:hover:bg-[#21262D] disabled:opacity-40 disabled:cursor-not-allowed"
         onClick={handleSummary}
         disabled={!canGenerateAI}
         title={t.summaryBtnTooltip}
@@ -160,15 +142,6 @@ export function ControlBar({
         title={t.fullSummaryBtnTooltip}
       >
         {t.fullSummaryBtn}
-      </button>
-
-      <button
-        className="w-full px-3 py-1 text-xs text-left whitespace-nowrap hover:bg-gray-100 dark:hover:bg-[#21262D] disabled:opacity-40 disabled:cursor-not-allowed"
-        onClick={handleQuestions}
-        disabled={!canGenerateAI}
-        title="Generate questions in chat"
-      >
-        {t.generateQuestionsBtn}
       </button>
     </>
   );
@@ -187,11 +160,48 @@ export function ControlBar({
     </div>
   );
 
-  if (section === 'primary') {
+  if (section === 'compact') {
+    const menuItem = 'w-full px-3 py-1 text-xs text-left whitespace-nowrap hover:bg-gray-100 dark:hover:bg-[#21262D] disabled:opacity-40 disabled:cursor-not-allowed';
     return (
-      <div className="flex gap-1.5 items-center">
-        {primaryButtons}
-        {aiMenu(false)}
+      <div className="flex flex-col gap-1 items-center">
+        {!isRunning ? (
+          <button
+            className="p-1.5 text-white bg-green-500 dark:bg-green-600 rounded-full hover:bg-green-600 dark:hover:bg-green-500 disabled:bg-gray-300 dark:disabled:bg-gray-800 disabled:cursor-not-allowed transition-colors"
+            onClick={onStart}
+            disabled={!canStart}
+            title={isLoading ? `${t.start}...` : t.start}
+            aria-label={t.start}
+          >
+            <Play size={12} />
+          </button>
+        ) : (
+          <button
+            className="p-1.5 text-white bg-red-500 dark:bg-red-600 rounded-full hover:bg-red-600 dark:hover:bg-red-500 transition-colors"
+            onClick={onStop}
+            title={t.stop}
+            aria-label={t.stop}
+          >
+            <Square size={12} />
+          </button>
+        )}
+        <div className="relative group/cap flex">
+          <button
+            className="p-1.5 rounded-full text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-[#21262D] transition-colors"
+            aria-label={t.aiTools}
+          >
+            <MoreVertical size={14} />
+          </button>
+          <div className="absolute right-0 top-full pt-1 z-30 hidden group-hover/cap:block group-focus-within/cap:block">
+            <div className="flex flex-col py-1 rounded-md border border-gray-200 dark:border-[#30363D] bg-white dark:bg-[#161B22] shadow-lg">
+              {extraMenuItems}
+              <button className={menuItem} onClick={onClear} disabled={isLoading}>
+                {t.clear}
+              </button>
+              <div className="my-1 h-px bg-gray-200 dark:bg-[#30363D]" />
+              {aiButtons}
+            </div>
+          </div>
+        </div>
       </div>
     );
   }

@@ -75,7 +75,7 @@ export function TitleBar({ activeTab, onTabChange, t, simpleMode, onToggleSimple
   };
 
   return (
-    <div className="h-8 bg-white dark:bg-[#161B22] border-b border-gray-200 dark:border-[#30363D] flex items-center justify-between select-none">
+    <div className="h-6 bg-white dark:bg-[#161B22] border-b border-gray-200 dark:border-[#30363D] flex items-center justify-between select-none">
       <div className="flex items-center gap-1 h-full pl-1.5">
         {/* Tabs: icons only when narrow, labels from the sm breakpoint up */}
         <div className="flex gap-0.5">
@@ -90,7 +90,7 @@ export function TitleBar({ activeTab, onTabChange, t, simpleMode, onToggleSimple
               onClick={() => onTabChange(id)}
               title={label}
             >
-              <Icon size={13} className="sm:hidden" />
+              <Icon size={12} className="sm:hidden" />
               <span className="hidden sm:inline">{label}</span>
             </button>
           ))}
@@ -136,7 +136,7 @@ export function TitleBar({ activeTab, onTabChange, t, simpleMode, onToggleSimple
             }`}
             title={pinned ? 'Unpin' : 'Pin - keep on top of all windows'}
           >
-            <Pin size={14} className={pinned ? 'text-white rotate-45' : 'text-gray-800 dark:text-white'} />
+            <Pin size={12} className={pinned ? 'text-white rotate-45' : 'text-gray-800 dark:text-white'} />
           </button>
         )}
 
@@ -150,7 +150,7 @@ export function TitleBar({ activeTab, onTabChange, t, simpleMode, onToggleSimple
           }`}
           title={simpleMode ? "Exit Simple Mode" : "Simple Mode - Show only live transcription"}
         >
-          <Maximize2 size={14} className={simpleMode ? 'text-white' : 'text-gray-800 dark:text-white'} />
+          <Maximize2 size={12} className={simpleMode ? 'text-white' : 'text-gray-800 dark:text-white'} />
         </button>
 
         {/* Window controls */}
@@ -159,21 +159,21 @@ export function TitleBar({ activeTab, onTabChange, t, simpleMode, onToggleSimple
           className="h-full px-2.5 sm:px-4 hover:bg-gray-200 dark:hover:bg-[#21262D] transition-colors flex items-center justify-center select-none"
           title="Minimize"
         >
-          <Minus size={14} className="text-gray-800 dark:text-white" />
+          <Minus size={12} className="text-gray-800 dark:text-white" />
         </button>
         <button
           onClick={handleMaximize}
           className="h-full px-2.5 sm:px-4 hover:bg-gray-200 dark:hover:bg-[#21262D] transition-colors flex items-center justify-center select-none"
           title="Maximize"
         >
-          <Square size={12} className="text-gray-800 dark:text-white" />
+          <Square size={10} className="text-gray-800 dark:text-white" />
         </button>
         <button
           onClick={handleClose}
           className="h-full px-2.5 sm:px-4 hover:bg-red-600 dark:hover:bg-red-600 hover:text-white transition-colors flex items-center justify-center select-none"
           title="Close"
         >
-          <X size={16} className="text-gray-800 dark:text-white hover:text-white" />
+          <X size={14} className="text-gray-800 dark:text-white hover:text-white" />
         </button>
       </div>
     </div>

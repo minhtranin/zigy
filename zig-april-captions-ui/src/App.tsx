@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { useCaptions } from './hooks/useCaptions';
 import { TranscriptionDisplay } from './components/TranscriptionDisplay';
@@ -249,7 +249,6 @@ function App() {
   const historyPanel = (
     <HistoryDisplay
       text={historyText}
-      wordCount={captionsCount}
       fontSize={settings.font_size}
       apiKey={settings.ai?.api_key}
       model={GEMINI_MODEL}
@@ -266,9 +265,10 @@ function App() {
     />
   );
 
-  const renderControlBar = (section: 'all' | 'primary') => (
+  const renderControlBar = (section: 'all' | 'compact', extraMenuItems?: ReactNode) => (
     <ControlBar
       section={section}
+      extraMenuItems={extraMenuItems}
       isRunning={isRunning}
       isLoading={isLoading}
       status={status}
@@ -336,18 +336,19 @@ function App() {
   const renderCaptionsNarrow = () => (
     <div className="flex flex-1 flex-col p-2 gap-2 min-h-0">
       <div className="shrink-0 flex flex-col gap-2">
-        <div className="max-h-36 overflow-y-auto rounded-lg">
-          <TranscriptionDisplay text={currentText} fontSize={settings.font_size} />
-        </div>
-        <div className="flex items-center gap-1.5">
-          {renderControlBar('primary')}
-          <button
-            onClick={() => setShowCaptionTools(v => !v)}
-            className="ml-auto flex items-center gap-1 px-2.5 py-1 text-xs rounded-full text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-[#21262D] transition-colors"
-          >
-            {showCaptionTools ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-            {t.history}{captionsCount > 0 && ` · ${captionsCount} ${t.words}`}
-          </button>
+        <div className="flex gap-1.5 items-start">
+          <div className="flex-1 min-w-0 max-h-36 overflow-y-auto rounded-lg">
+            <TranscriptionDisplay text={currentText} fontSize={settings.font_size} />
+          </div>
+          {renderControlBar('compact', (
+            <button
+              onClick={() => setShowCaptionTools(v => !v)}
+              className="w-full flex items-center gap-1 px-3 py-1 text-xs text-left whitespace-nowrap hover:bg-gray-100 dark:hover:bg-[#21262D]"
+            >
+              {showCaptionTools ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+              {t.history}{captionsCount > 0 && ` · ${captionsCount} ${t.words}`}
+            </button>
+          ))}
         </div>
         {error && (
           <div className="p-2 text-xs text-red-700 bg-red-100 dark:bg-red-900/20 dark:text-red-400 border border-red-200 dark:border-red-900/30 rounded-md">

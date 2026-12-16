@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { invoke } from '@tauri-apps/api/core';
-import { Send, Loader2, RefreshCw, MessageCircle, Languages, Globe, Info, LifeBuoy, WandSparkles, Lightbulb } from 'lucide-react';
+import { Send, Loader2, RefreshCw, MessageCircle, Languages, Globe, Info, LifeBuoy, WandSparkles, Lightbulb, ArrowDown, HelpCircle, MessageSquare } from 'lucide-react';
 import { ChatMessage, ChatCommandType, Settings, GEMINI_MODEL, GeminiResponse } from '../types';
 import { Translations } from '../translations';
 import {
@@ -433,6 +433,7 @@ const RESPONSE_SUGGESTIONS: PromptSuggestion[] = [
 ];
 
 export function ChatPanel({ settings, sessionId, fontSize, t, externalCommand, onExternalCommandProcessed, autoSummaryForChat, onAutoSummaryProcessed, chatClearSignal }: ChatPanelProps) {
+  const chatFontSize = Math.max(fontSize - 2, 11);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [summary, setSummary] = useState<string>('');
   const [inputText, setInputText] = useState('');
@@ -443,12 +444,14 @@ export function ChatPanel({ settings, sessionId, fontSize, t, externalCommand, o
   const [isLoadingDynamic, setIsLoadingDynamic] = useState(false);
   const [transcriptText, setTranscriptText] = useState('');
   const [translatingId, setTranslatingId] = useState<string | null>(null);
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [refineMenuPos, setRefineMenuPos] = useState<React.CSSProperties>({});
   const [streaming, setStreaming] = useState<{ id: string; done: boolean } | null>(null);
   const endStreaming = useCallback(() => setStreaming(null), []);
   const [currentTips, setCurrentTips] = useState<string[]>([]);
   const useExternalKnowledge = settings.ai?.use_external_knowledge ?? false;
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [awayFromBottom, setAwayFromBottom] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   // Handle global key shortcuts
@@ -858,7 +861,7 @@ Generate questions I can ASK them:`;
     } catch (e) {
       console.error('Failed to read transcript:', e);
     }
-    const recent = lines.slice(-CATCH_UP_LINES).join('\n').trim();
+    const recent = lines.slice(-CATCH_UP_LINES).join('\n').trim().toLowerCase();
     if (!recent) {
       saveSession([...messages, {
         id: crypto.randomUUID(),
@@ -873,10 +876,6 @@ Generate questions I can ASK them:`;
 
   const handleSuggestionClick = (suggestion: PromptSuggestion) => {
     handleSend(suggestion.prompt);
-  };
-
-  const formatTime = (timestamp: number) => {
-    return new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   };
 
   const clearHistory = () => {
@@ -942,14 +941,14 @@ Generate questions I can ASK them:`;
       )}
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3">
-        {messages.length === 0 && (
-          <div className="text-center text-gray-500 dark:text-neutral-300 py-4">
-            <p className="text-sm font-medium">{t.meetingAssistant}</p>
-            <p className="text-xs mt-1">{t.trySuggestion}</p>
-          </div>
-        )}
-
+      <div className="relative flex-1 min-h-0 flex flex-col">
+      <div
+        className="flex-1 overflow-y-auto p-4 space-y-3"
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          setAwayFromBottom(el.scrollHeight - el.scrollTop - el.clientHeight > 80);
+        }}
+      >
         {summary && messages.length > 0 && (
           <div className="text-xs text-center text-gray-500 py-2 border-b border-dashed border-gray-200 dark:border-[#30363D]">
             Earlier conversation summarized • {messages.length} recent
@@ -963,21 +962,31 @@ Generate questions I can ASK them:`;
                 msg.role === 'user'
                   ? 'bg-indigo-600 text-white'
                   : msg.role === 'system'
-                  ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200 text-sm'
+                  ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200'
                   : 'bg-gray-100 dark:bg-[#0D1117] text-gray-900 dark:text-white'
               }`}
-              style={{ fontSize: `${Math.max(fontSize - 2, 12)}px` }}
+              style={{ fontSize: chatFontSize }}
             >
               {msg.command && <div className="text-xs opacity-70 mb-1 font-mono">{msg.command}</div>}
-              <div className="whitespace-pre-wrap break-words">
+              <div
+                className={`whitespace-pre-wrap break-words ${msg.command === '/catch-up' ? `cursor-pointer ${expandedIds.has(msg.id) ? '' : 'line-clamp-2'}` : ''}`}
+                onClick={msg.command === '/catch-up' ? () => setExpandedIds(prev => {
+                  const next = new Set(prev);
+                  if (!next.delete(msg.id)) next.add(msg.id);
+                  return next;
+                }) : undefined}
+                title={msg.command === '/catch-up' && !expandedIds.has(msg.id) ? 'Click to see full' : undefined}
+              >
                 {streaming?.id === msg.id ? (
                   <StreamingText text={msg.content} streaming={!streaming.done} onDone={endStreaming} />
+                ) : msg.command && msg.content.toLowerCase().startsWith(msg.command) ? (
+                  msg.content.slice(msg.command.length).trim()
                 ) : (
                   msg.content
                 )}
               </div>
-              <div className="flex items-center justify-between mt-1">
-                <span className="text-xs opacity-50">{formatTime(msg.timestamp)}</span>
+              {msg.role === 'assistant' && streaming?.id !== msg.id && (
+              <div className="flex items-center justify-end mt-1">
                 <div className="flex items-center gap-2">
                   {msg.role === 'assistant' && streaming?.id !== msg.id && !msg.content.startsWith('📝') && (
                     <button
@@ -1019,6 +1028,7 @@ Generate questions I can ASK them:`;
                   )}
                 </div>
               </div>
+              )}
             </div>
           </div>
         ))}
@@ -1034,6 +1044,17 @@ Generate questions I can ASK them:`;
 
         <div ref={messagesEndRef} />
       </div>
+      {awayFromBottom && (
+        <button
+          onClick={() => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })}
+          className="absolute bottom-2 left-1/2 -translate-x-1/2 p-1.5 rounded-full border border-gray-200 dark:border-[#30363D] bg-white dark:bg-[#161B22] text-gray-900 dark:text-white shadow-md hover:bg-gray-100 dark:hover:bg-[#21262D]"
+          aria-label="Jump to latest"
+          title="Jump to latest"
+        >
+          <ArrowDown size={14} />
+        </button>
+      )}
+      </div>
 
       {/* Input with Talk Mode toggle */}
       <div className="border-t border-gray-200 dark:border-[#30363D] p-3">
@@ -1046,6 +1067,24 @@ Generate questions I can ASK them:`;
           >
             {isLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <LifeBuoy className="w-3.5 h-3.5" />}
             <span>{t.missedThat}</span>
+          </button>
+
+          <button
+            onClick={() => handleSend('/questions')}
+            disabled={isLoading || !apiKey}
+            className="flex-1 min-w-0 px-1.5 py-1 flex items-center justify-center gap-1 whitespace-nowrap text-xs font-semibold rounded-md border border-gray-300 dark:border-[#30363D] bg-white dark:bg-[#161B22] text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-[#21262D] transition-colors disabled:opacity-50"
+          >
+            <HelpCircle className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">{t.generateQuestionsBtn}</span>
+          </button>
+
+          <button
+            onClick={() => handleSend('/talk-suggestions')}
+            disabled={isLoading || !apiKey}
+            className="flex-1 min-w-0 px-1.5 py-1 flex items-center justify-center gap-1 whitespace-nowrap text-xs font-semibold rounded-md border border-gray-300 dark:border-[#30363D] bg-white dark:bg-[#161B22] text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-[#21262D] transition-colors disabled:opacity-50"
+          >
+            <MessageSquare className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">{t.saySomething}</span>
           </button>
 
           {/* Suggestions: a mini menu on hover keeps the input area to one line */}
@@ -1158,7 +1197,8 @@ Generate questions I can ASK them:`;
                   : t.talkModePlaceholder
             }
             disabled={isLoading}
-            className={`flex-1 min-w-0 px-2.5 py-1.5 border rounded-md bg-white dark:bg-[#0D1117] text-gray-900 dark:text-white focus:outline-none focus:ring-2 disabled:opacity-50 text-sm ${
+            style={{ fontSize: chatFontSize }}
+            className={`flex-1 min-w-0 px-2.5 py-1.5 border rounded-md bg-white dark:bg-[#0D1117] text-gray-900 dark:text-white focus:outline-none focus:ring-2 disabled:opacity-50 ${
               chatMode === 'script'
                 ? 'border-indigo-300 dark:border-indigo-700 focus:ring-indigo-500'
                 : chatMode === 'info'

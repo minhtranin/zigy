@@ -5,6 +5,8 @@ import {
   Mic,
   Languages,
   Loader2,
+  MoreVertical,
+  ArrowDown,
 } from 'lucide-react';
 import type { GeminiModel, TranslationLanguage } from '../types';
 import { GEMINI_MODEL, TRANSLATION_LANGUAGES } from '../types';
@@ -12,7 +14,6 @@ import { Translations } from '../translations';
 
 interface Props {
   text: string;
-  wordCount: number;
   fontSize: number;
   apiKey?: string;
   model?: GeminiModel;
@@ -25,6 +26,9 @@ interface Props {
   offlineTranslations?: Map<string, string>;
   translationStatus?: 'disconnected' | 'connecting' | 'connected' | 'error';
 }
+
+const LINE_MENU_HEIGHT = 120;
+const lineMenuItem = 'flex items-center gap-2 px-3 py-1 text-left whitespace-nowrap text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-[#21262D] disabled:opacity-40 disabled:cursor-not-allowed';
 
 // Translate text using Gemini
 async function translateLine(
@@ -55,7 +59,6 @@ async function translateLine(
 
 export function HistoryDisplay({
   text,
-  wordCount,
   fontSize,
   apiKey,
   model = GEMINI_MODEL,
@@ -71,13 +74,18 @@ export function HistoryDisplay({
   const containerRef = useRef<HTMLDivElement>(null);
   const [translations, setTranslations] = useState<Record<number, string>>({});
   const [translatingIndex, setTranslatingIndex] = useState<number | null>(null);
+  const [lineMenuPos, setLineMenuPos] = useState<{ right: number; top?: number; bottom?: number }>({ right: 0 });
 
   const lines = text ? text.toLowerCase().split('\n').filter(line => line.trim() !== '') : [];
 
+  const [awayFromBottom, setAwayFromBottom] = useState(false);
+  const scrollToBottom = () => {
+    if (containerRef.current) containerRef.current.scrollTop = containerRef.current.scrollHeight;
+  };
+
+  // Follow new lines unless the user scrolled up to read older ones.
   useEffect(() => {
-    if (containerRef.current) {
-      containerRef.current.scrollTop = containerRef.current.scrollHeight;
-    }
+    if (!awayFromBottom) scrollToBottom();
   }, [text]);
 
   const handleAnswerClick = (index: number) => {
@@ -105,6 +113,15 @@ export function HistoryDisplay({
     onFinalizeLiveText?.(); // Finalize live text first (no-hang)
     const lineText = lines[index];
     onAddCommandToChat?.('/talk', lineText);
+  };
+
+  // Fixed-positioned so the line menu escapes the scrolling list; flips up near the bottom.
+  const handleLineMenuHover = (e: React.MouseEvent<HTMLElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const right = window.innerWidth - r.right;
+    setLineMenuPos(r.top + LINE_MENU_HEIGHT > window.innerHeight
+      ? { right, bottom: window.innerHeight - r.bottom }
+      : { right, top: r.top });
   };
 
   const handleTranslateClick = async (index: number) => {
@@ -138,11 +155,8 @@ export function HistoryDisplay({
 
   return (
     <div className="bg-white dark:bg-[#0D1117] rounded-lg shadow-md p-3 flex flex-col h-full border border-gray-200 dark:border-[#30363D]">
-      <div className="flex-shrink-0 pb-1 mb-1 border-b border-gray-200 dark:border-[#30363D] flex items-center justify-between">
-        <span className="text-[10px] font-medium text-gray-500 dark:text-neutral-300 uppercase tracking-wider">
-          {t.history} {wordCount > 0 && `(${wordCount} ${t.words})`}
-        </span>
-        {offlineTranslations && offlineTranslations.size > 0 && (
+      {offlineTranslations && offlineTranslations.size > 0 && (
+        <div className="flex-shrink-0 pb-1 mb-1 border-b border-gray-200 dark:border-[#30363D] flex items-center justify-end">
           <span className="flex items-center gap-1 text-[10px] font-medium uppercase tracking-wider">
             {translationStatus === 'connected' ? (
               <>
@@ -156,80 +170,81 @@ export function HistoryDisplay({
               </>
             )}
           </span>
-        )}
-      </div>
-      <div className="flex-1 overflow-y-auto min-h-0" ref={containerRef}>
+        </div>
+      )}
+      <div className="relative flex-1 min-h-0 flex flex-col">
+      <div
+        className="flex-1 overflow-y-auto min-h-0"
+        ref={containerRef}
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          setAwayFromBottom(el.scrollHeight - el.scrollTop - el.clientHeight > 40);
+        }}
+      >
         {lines.length > 0 ? (
           <div className="text-gray-900 dark:text-white" style={{ fontSize: `${fontSize}px` }}>
             {lines.map((line, i) => {
               return (
-                <div key={i} className="group py-2 border-b border-gray-200 dark:border-[#30363D] last:border-b-0">
-                  <div className="flex flex-col gap-2">
+                <div key={i} className="flex items-start gap-1 py-2 border-b border-gray-200 dark:border-[#30363D] last:border-b-0">
+                  <div className="flex-1 min-w-0 flex flex-col gap-2">
                     <div className="leading-relaxed" style={{ wordWrap: 'break-word', overflowWrap: 'anywhere' }}>
                       {line}
                     </div>
                     {/* Auto-translation from Gemini Live WebSocket */}
                     {offlineTranslations?.get(line.trim().toLowerCase()) && (
-                      <div className="text-xs text-emerald-600 dark:text-emerald-400 pl-2 border-l-2 border-emerald-300 dark:border-emerald-600 leading-snug">
+                      <div className="text-[0.85em] text-emerald-600 dark:text-emerald-400 pl-2 border-l-2 border-emerald-300 dark:border-emerald-600 leading-snug">
                         {offlineTranslations.get(line.trim().toLowerCase())}
                       </div>
                     )}
                     {/* Manual per-click translation */}
                     {translations[i] && (
-                      <div className="text-sm text-blue-600 dark:text-blue-400 italic pl-2 border-l-2 border-blue-300 dark:border-blue-500">
+                      <div className="text-[0.9em] text-blue-600 dark:text-blue-400 italic pl-2 border-l-2 border-blue-300 dark:border-blue-500">
                         {translations[i]}
                       </div>
                     )}
-                    {onAddCommandToChat && (
-                      <div className="flex items-center gap-2 flex-wrap transition-opacity duration-200 opacity-0 group-hover:opacity-100">
-                        <button
-                          className="flex items-center gap-1 text-gray-800 hover:text-purple-500 disabled:opacity-50 disabled:cursor-not-allowed"
-                          title={t.clarify}
-                          onClick={() => handleAskClick(i)}
-                          disabled={!apiKey}
-                        >
-                          <HelpCircle size={18} />
-                          <span className="text-sm">{t.clarify}</span>
-                        </button>
-                        <button
-                          className="flex items-center gap-1 text-gray-800 hover:text-green-500 disabled:opacity-50 disabled:cursor-not-allowed"
-                          title={t.answer}
-                          onClick={() => handleAnswerClick(i)}
-                          disabled={!apiKey}
-                        >
-                          <MessageSquare size={18} />
-                          <span className="text-sm">{t.answer}</span>
-                        </button>
-                        <button
-                          className="flex items-center gap-1 text-gray-800 hover:text-teal-500 disabled:opacity-50 disabled:cursor-not-allowed"
-                          title={t.talk}
-                          onClick={() => handleTalkClick(i)}
-                          disabled={!apiKey}
-                        >
-                          <Mic size={18} />
-                          <span className="text-sm">{t.talk}</span>
-                        </button>
-                        <button
-                          className={`flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed ${translations[i] ? 'text-blue-600 dark:text-blue-400' : 'text-gray-800 hover:text-blue-600'}`}
-                          title={translations[i] ? t.hide : t.translate}
-                          onClick={() => handleTranslateClick(i)}
-                          disabled={!apiKey || translatingIndex === i}
-                        >
-                          {translatingIndex === i ? (
-                            <Loader2 size={18} className="animate-spin" />
-                          ) : (
-                            <Languages size={18} />
-                          )}
-                          <span className="text-sm">{translatingIndex === i ? t.translating : (translations[i] ? t.hide : t.translate)}</span>
-                        </button>
-                      </div>
-                    )}
                   </div>
+                  {onAddCommandToChat && (
+                    <div className="relative group/line shrink-0" onMouseEnter={handleLineMenuHover}>
+                      <button
+                        className="p-1 rounded-full text-gray-500 dark:text-neutral-400 hover:bg-gray-100 dark:hover:bg-[#21262D] hover:text-gray-900 dark:hover:text-white"
+                        aria-label={t.aiTools}
+                      >
+                        {translatingIndex === i ? <Loader2 size={14} className="animate-spin" /> : <MoreVertical size={14} />}
+                      </button>
+                      <div className="fixed z-30 pr-7 hidden group-hover/line:block group-focus-within/line:block" style={lineMenuPos}>
+                        <div className="flex flex-col py-1 text-xs rounded-md border border-gray-200 dark:border-[#30363D] bg-white dark:bg-[#161B22] shadow-lg">
+                          <button className={lineMenuItem} onClick={() => handleAskClick(i)} disabled={!apiKey}>
+                            <HelpCircle size={13} />{t.clarify}
+                          </button>
+                          <button className={lineMenuItem} onClick={() => handleAnswerClick(i)} disabled={!apiKey}>
+                            <MessageSquare size={13} />{t.answer}
+                          </button>
+                          <button className={lineMenuItem} onClick={() => handleTalkClick(i)} disabled={!apiKey}>
+                            <Mic size={13} />{t.talk}
+                          </button>
+                          <button className={lineMenuItem} onClick={() => handleTranslateClick(i)} disabled={!apiKey || translatingIndex === i}>
+                            <Languages size={13} />{translatingIndex === i ? t.translating : (translations[i] ? t.hide : t.translate)}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               );
             })}
           </div>
         ) : null}
+      </div>
+      {awayFromBottom && (
+        <button
+          onClick={scrollToBottom}
+          className="absolute bottom-1 left-1/2 -translate-x-1/2 p-1.5 rounded-full border border-gray-200 dark:border-[#30363D] bg-white dark:bg-[#161B22] text-gray-900 dark:text-white shadow-md hover:bg-gray-100 dark:hover:bg-[#21262D]"
+          aria-label="Jump to latest"
+          title="Jump to latest"
+        >
+          <ArrowDown size={14} />
+        </button>
+      )}
       </div>
     </div>
   );

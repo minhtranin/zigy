@@ -66,7 +66,7 @@ export interface Settings {
   theme: 'light' | 'dark' | 'system';
   language: AppLanguage;
   ai?: AISettings;
-  window_opacity?: number; // background alpha 0.1-1, Linux only (needs the transparent window)
+  window_opacity?: number; // background alpha 0-1, Linux only (needs the transparent window)
   text_color?: string; // hex colour for all app text; unset = theme colours
 }
 

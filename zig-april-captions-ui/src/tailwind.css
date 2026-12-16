@@ -29,21 +29,12 @@
     font-size: 12px;
   }
 
-  /* Scrollbar styling */
+  /* Scrollbars hidden; wheel and touchpad scrolling still work. */
+  * {
+    scrollbar-width: none;
+  }
+
   ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-
-  ::-webkit-scrollbar-track {
-    @apply bg-gray-100 dark:bg-gray-900;
-  }
-
-  ::-webkit-scrollbar-thumb {
-    @apply bg-gray-300 dark:bg-gray-700 rounded;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    @apply bg-gray-400 dark:bg-gray-600;
+    display: none;
   }
 }
