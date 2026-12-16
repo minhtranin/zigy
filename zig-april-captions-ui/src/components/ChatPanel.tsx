@@ -231,7 +231,8 @@ async function callGeminiAPI(
   apiKey: string,
   model: string,
   chatMode: 'script' | 'info' | 'talk' = 'script',
-  useExternalKnowledge: boolean = false
+  useExternalKnowledge: boolean = false,
+  onText?: (textSoFar: string) => void
 ): Promise<string> {
   // Build knowledge instruction based on toggle
   const knowledgeInstruction = getKnowledgeInstruction(useExternalKnowledge);
@@ -311,7 +312,7 @@ Example output: "I believe garbage collection is really important for maintainin
 
   contents.push({ role: 'user', parts: [{ text: message }] });
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${apiKey}`;
 
   // Adjust generation config based on chat mode
   // Note: Gemini 2.5 Pro uses "thinking tokens" internally, so needs higher maxOutputTokens
@@ -338,8 +339,28 @@ Example output: "I believe garbage collection is really important for maintainin
     throw new Error(`API error: ${response.status} - ${error}`);
   }
 
-  const data: GeminiResponse = await response.json();
-  const text = extractText(data);
+  let text = '';
+  let data: GeminiResponse = { candidates: [] };
+  const reader = response.body!.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split('\n');
+    buffer = lines.pop() ?? '';
+    for (const line of lines) {
+      if (!line.startsWith('data:')) continue;
+      data = JSON.parse(line.slice(5));
+      const parts = data.candidates?.[0]?.content?.parts ?? [];
+      const chunk = parts.filter(p => !p.thought && p.text).map(p => p.text).join('');
+      if (chunk) {
+        text += chunk;
+        onText?.(text);
+      }
+    }
+  }
 
   if (!text) {
     console.warn('Gemini API response structure:', JSON.stringify(data, null, 2));
@@ -359,6 +380,35 @@ Example output: "I believe garbage collection is really important for maintainin
   }
 
   return text || '';
+}
+
+function StreamingText({ text, streaming, onDone }: { text: string; streaming: boolean; onDone: () => void }) {
+  const [shown, setShown] = useState(0);
+  const targetLen = useRef(text.length);
+  targetLen.current = text.length;
+
+  useEffect(() => {
+    let raf = 0;
+    const step = () => {
+      // Reveal a slice of what is left each frame: bursts from the network ease out instead of popping in.
+      setShown(n => Math.min(targetLen.current, n + Math.max(1, Math.ceil((targetLen.current - n) / 12))));
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  const finished = !streaming && shown >= text.length;
+  useEffect(() => {
+    if (finished) onDone();
+  }, [finished, onDone]);
+
+  return (
+    <>
+      {text.slice(0, shown)}
+      {!finished && <span className="inline-block w-1.5 h-[1em] -mb-0.5 ml-0.5 bg-current animate-pulse" />}
+    </>
+  );
 }
 
 // Default suggestions - more options
@@ -397,6 +447,8 @@ export function ChatPanel({ settings, onSettingsChange, sessionId, fontSize, t, 
   const [transcriptText, setTranscriptText] = useState('');
   const [translatingId, setTranslatingId] = useState<string | null>(null);
   const [refineMenuPos, setRefineMenuPos] = useState<React.CSSProperties>({});
+  const [streaming, setStreaming] = useState<{ id: string; done: boolean } | null>(null);
+  const endStreaming = useCallback(() => setStreaming(null), []);
   const [currentTips, setCurrentTips] = useState<string[]>([]);
   const [useExternalKnowledge, setUseExternalKnowledge] = useState(
     settings.ai?.use_external_knowledge || false
@@ -771,13 +823,20 @@ Generate questions I can ASK them:`;
       }
 
       const session: ChatSession = { messages, summary, lastCompactedAt: Date.now() };
-      const response = await callGeminiAPI(prompt, context, session, apiKey, model, chatMode, useExternalKnowledge);
+      const replyId = crypto.randomUUID();
+      const replyAt = Date.now();
+      const beforeReply = newMessages;
+      setStreaming({ id: replyId, done: false });
+      const response = await callGeminiAPI(prompt, context, session, apiKey, model, chatMode, useExternalKnowledge, textSoFar => {
+        setMessages([...beforeReply, { id: replyId, role: 'assistant', content: textSoFar, timestamp: replyAt }]);
+      });
+      setStreaming({ id: replyId, done: true });
 
       const assistantMsg: ChatMessage = {
-        id: crypto.randomUUID(),
+        id: replyId,
         role: 'assistant',
         content: response,
-        timestamp: Date.now(),
+        timestamp: replyAt,
       };
 
       newMessages = [...newMessages, assistantMsg];
@@ -786,6 +845,7 @@ Generate questions I can ASK them:`;
 
     } catch (e) {
       console.error('Chat error:', e);
+      setStreaming(null);
       const errorMsg: ChatMessage = {
         id: crypto.randomUUID(),
         role: 'system',
@@ -956,11 +1016,17 @@ Generate questions I can ASK them:`;
               style={{ fontSize: `${Math.max(fontSize - 2, 12)}px` }}
             >
               {msg.command && <div className="text-xs opacity-70 mb-1 font-mono">{msg.command}</div>}
-              <div className="whitespace-pre-wrap break-words">{msg.content}</div>
+              <div className="whitespace-pre-wrap break-words">
+                {streaming?.id === msg.id ? (
+                  <StreamingText text={msg.content} streaming={!streaming.done} onDone={endStreaming} />
+                ) : (
+                  msg.content
+                )}
+              </div>
               <div className="flex items-center justify-between mt-1">
                 <span className="text-xs opacity-50">{formatTime(msg.timestamp)}</span>
                 <div className="flex items-center gap-2">
-                  {msg.role === 'assistant' && !msg.content.startsWith('📝') && (
+                  {msg.role === 'assistant' && streaming?.id !== msg.id && !msg.content.startsWith('📝') && (
                     <button
                       onClick={() => handleTranslateMessage(msg.id, msg.content)}
                       disabled={translatingId === msg.id || !apiKey}
@@ -974,7 +1040,7 @@ Generate questions I can ASK them:`;
                       )}
                     </button>
                   )}
-                  {msg.role === 'assistant' && !msg.content.startsWith('📋') && !msg.content.startsWith('📝') && (
+                  {msg.role === 'assistant' && streaming?.id !== msg.id && !msg.content.startsWith('📋') && !msg.content.startsWith('📝') && (
                     <div className="relative group/refine flex" onMouseEnter={handleRefineHover}>
                       <button className="opacity-50 hover:opacity-100 group-hover/refine:opacity-100" aria-label="Rewrite">
                         <WandSparkles size={12} />
@@ -1004,7 +1070,7 @@ Generate questions I can ASK them:`;
           </div>
         ))}
 
-        {isLoading && (
+        {isLoading && !messages.some(m => m.id === streaming?.id) && (
           <div className="flex justify-start">
             <div className="bg-gray-100 dark:bg-[#0D1117] rounded-lg px-3 py-2 flex items-center gap-2">
               <Loader2 className="w-4 h-4 animate-spin text-indigo-500" />
