@@ -22,10 +22,6 @@ async function translateText(
 ): Promise<string> {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
-  // Pro models need more tokens due to thinking overhead
-  const isPro = model.includes('pro');
-  const maxTokens = isPro ? 2048 : 512;
-
   const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -35,7 +31,7 @@ async function translateText(
           text: `Translate this text to ${targetLanguage}. Return ONLY the translation, no explanations:\n\n${text}`
         }]
       }],
-      generationConfig: { maxOutputTokens: maxTokens, temperature: 0.3 }
+      generationConfig: { maxOutputTokens: 2048, temperature: 0.3, thinkingConfig: { thinkingLevel: 'low' } }
     })
   });
 
@@ -108,7 +104,7 @@ async function summarizeMessages(
           text: `Summarize this conversation in 2-3 sentences, capturing the key points and any decisions made:\n\n${contextBlock}`
         }]
       }],
-      generationConfig: { maxOutputTokens: 200, temperature: 0.3 }
+      generationConfig: { maxOutputTokens: 200, temperature: 0.3, thinkingConfig: { thinkingLevel: 'low' } }
     })
   });
 
@@ -189,7 +185,7 @@ Return ONLY a JSON array of strings. Example: ["Challenge the proposed approach"
       contents: [{
         parts: [{ text: prompt }]
       }],
-      generationConfig: { maxOutputTokens: 200, temperature: 0.8 }
+      generationConfig: { maxOutputTokens: 200, temperature: 0.8, thinkingConfig: { thinkingLevel: 'low' } }
     })
   });
 
@@ -321,15 +317,9 @@ Example output: "I think GC really matters for keeping client connections stable
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${apiKey}`;
 
-  // Adjust generation config based on chat mode
-  // Note: Gemini 2.5 Pro uses "thinking tokens" internally, so needs higher maxOutputTokens
-  const isPro = model.includes('pro');
-  const baseTokens = isPro ? 2048 : 512;  // Pro needs more for thinking
-  const scriptTokens = isPro ? 4096 : 1024;
-
   const generationConfig = chatMode === 'info'
-    ? { maxOutputTokens: baseTokens, temperature: 0.3, topP: 0.8 }
-    : { maxOutputTokens: scriptTokens, temperature: 0.7 };
+    ? { maxOutputTokens: 1024, temperature: 0.3, topP: 0.8, thinkingConfig: { thinkingLevel: 'low' } }
+    : { maxOutputTokens: 1024, temperature: 0.7, thinkingConfig: { thinkingLevel: 'low' } };
 
   const response = await fetch(url, {
     method: 'POST',

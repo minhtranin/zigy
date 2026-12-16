@@ -44,7 +44,7 @@ async function translateLine(
           text: `Translate this text to ${targetLanguage}. Return ONLY the translation, no explanations:\n\n${text}`
         }]
       }],
-      generationConfig: { maxOutputTokens: 500, temperature: 0.3 }
+      generationConfig: { maxOutputTokens: 2048, temperature: 0.3, thinkingConfig: { thinkingLevel: 'low' } }
     })
   });
 

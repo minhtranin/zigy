@@ -157,6 +157,7 @@ export async function generateSummary(
     generationConfig: {
       temperature: 0.3,
       maxOutputTokens: 1024,
+      thinkingConfig: { thinkingLevel: 'low' },
       topP: 0.8,
     }
   };
@@ -212,6 +213,7 @@ export async function generateQuestions(
     generationConfig: {
       temperature: 0.7,
       maxOutputTokens: 512,
+      thinkingConfig: { thinkingLevel: 'low' },
       topP: 0.9,
     }
   };
@@ -288,6 +290,7 @@ export async function generateAskResponse(
     generationConfig: {
       temperature: 0.8,
       maxOutputTokens: 512,
+      thinkingConfig: { thinkingLevel: 'low' },
       topP: 0.9,
     }
   };
@@ -362,6 +365,7 @@ Generate a natural speaking script to answer this question. Use the meeting tran
     generationConfig: {
       temperature: 0.7,
       maxOutputTokens: 512,
+      thinkingConfig: { thinkingLevel: 'low' },
       topP: 0.9,
     }
   };
@@ -459,6 +463,7 @@ SCRIPT: [your corrected speaking script here]`;
     generationConfig: {
       temperature: 0.7,
       maxOutputTokens: 1024,  // Increased from 512 to prevent truncation
+      thinkingConfig: { thinkingLevel: 'low' },
       topP: 0.9,
     }
   };
@@ -536,6 +541,7 @@ Generate a natural speaking script that relates to this line and contributes to 
     generationConfig: {
       temperature: 0.8,
       maxOutputTokens: 512,
+      thinkingConfig: { thinkingLevel: 'low' },
       topP: 0.9,
     }
   };
@@ -607,6 +613,7 @@ Generate 1-3 natural clarifying questions about this specific statement:`;
     generationConfig: {
       temperature: 0.7,
       maxOutputTokens: 512,
+      thinkingConfig: { thinkingLevel: 'low' },
       topP: 0.9,
     }
   };
@@ -690,6 +697,7 @@ Provide the translation:`;
     generationConfig: {
       temperature: 0.3,
       maxOutputTokens: 512,
+      thinkingConfig: { thinkingLevel: 'low' },
       topP: 0.8,
     }
   };
@@ -777,6 +785,7 @@ Generate a summary of the conversation above:`;
     generationConfig: {
       temperature: 0.3,
       maxOutputTokens: 1024,
+      thinkingConfig: { thinkingLevel: 'low' },
       topP: 0.8,
     }
   };
@@ -844,6 +853,7 @@ Based on the conversation above, generate 3 smart questions:`;
     generationConfig: {
       temperature: 0.7,
       maxOutputTokens: 512,
+      thinkingConfig: { thinkingLevel: 'low' },
       topP: 0.9,
     }
   };
@@ -932,6 +942,7 @@ SCRIPT: [your corrected speaking script here]`;
     generationConfig: {
       temperature: 0.7,
       maxOutputTokens: 512,
+      thinkingConfig: { thinkingLevel: 'low' },
       topP: 0.9,
     }
   };
@@ -1010,6 +1021,7 @@ Generate a natural speaking script to answer this question:`;
     generationConfig: {
       temperature: 0.7,
       maxOutputTokens: 512,
+      thinkingConfig: { thinkingLevel: 'low' },
       topP: 0.9,
     }
   };
@@ -1081,6 +1093,7 @@ Generate a natural speaking script that relates to this line and contributes to 
     generationConfig: {
       temperature: 0.8,
       maxOutputTokens: 512,
+      thinkingConfig: { thinkingLevel: 'low' },
       topP: 0.9,
     }
   };
@@ -1157,6 +1170,7 @@ Generate 1-3 natural clarifying questions about this specific statement:`;
     generationConfig: {
       temperature: 0.7,
       maxOutputTokens: 512,
+      thinkingConfig: { thinkingLevel: 'low' },
       topP: 0.9,
     }
   };
@@ -1259,6 +1273,7 @@ SCRIPT:
     generationConfig: {
       temperature: 0.9,
       maxOutputTokens: 512,
+      thinkingConfig: { thinkingLevel: 'low' },
       topP: 0.9,
     }
   };
