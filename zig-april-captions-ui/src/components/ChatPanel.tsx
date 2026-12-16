@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { Send, Loader2, RefreshCw, MessageCircle, Languages, Globe, Info, LifeBuoy, WandSparkles } from 'lucide-react';
-import { ChatMessage, ChatCommandType, Settings, GEMINI_MODEL, GeminiModel, GeminiResponse } from '../types';
+import { ChatMessage, ChatCommandType, Settings, GEMINI_MODEL, GeminiResponse } from '../types';
 import { Translations } from '../translations';
 import {
   generateSummaryWithContext,
@@ -924,19 +924,6 @@ Generate questions I can ASK them:`;
     }
   };
 
-  // Handle model change from chat header
-  const handleModelChange = (newModel: GeminiModel) => {
-    onSettingsChange({
-      ...settings,
-      ai: {
-        ...settings.ai,
-        api_key: settings.ai?.api_key || '',
-        model: newModel,
-        translation_language: settings.ai?.translation_language,
-      },
-    });
-  };
-
   // Handle external knowledge toggle change and persist
   const handleExternalKnowledgeChange = (checked: boolean) => {
     setUseExternalKnowledge(checked);
@@ -965,28 +952,19 @@ Generate questions I can ASK them:`;
 
   return (
     <div className="flex flex-col h-full bg-white dark:bg-[#010409]">
-      {/* Header with model selector */}
+      {messages.length > 0 && (
       <div className="flex items-center justify-between px-3 py-1.5 border-b border-gray-200 dark:border-[#30363D]">
-        <div className="flex items-center gap-2">
-          <select
-            value={model}
-            onChange={(e) => handleModelChange(e.target.value as GeminiModel)}
-            className="text-xs px-2 py-1 border rounded-md focus:outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer bg-gray-100 text-gray-900 border-gray-300 dark:bg-[#21262D] dark:text-white dark:border-[#30363D]"
-            style={{ colorScheme: settings.theme === 'light' ? 'light' : 'dark' }}
-          >
-            <option value={GEMINI_MODEL} className="dark:bg-[#21262D] dark:text-white">Flash 3.8</option>
-          </select>
-          {currentTips.length > 0 && messages.length > 0 && (
+        <div className="flex items-center gap-2 min-w-0">
+          {currentTips.length > 0 && (
             <span className="text-xs text-amber-700 dark:text-yellow-500 italic hidden sm:inline">Tips: {currentTips.join(' • ')}</span>
           )}
         </div>
         <div className="flex items-center gap-2">
           {isCompacting && <span className="text-xs text-yellow-500">compacting...</span>}
-          {messages.length > 0 && (
-            <button onClick={clearHistory} className="text-xs text-red-500 hover:text-red-600">{t.clear}</button>
-          )}
+          <button onClick={clearHistory} className="text-xs text-red-500 hover:text-red-600">{t.clear}</button>
         </div>
       </div>
+      )}
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto p-4 space-y-3">
