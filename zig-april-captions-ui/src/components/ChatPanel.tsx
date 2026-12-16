@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { Send, Loader2, RefreshCw, MessageCircle, Languages, Globe, Info, LifeBuoy, WandSparkles, Lightbulb, ArrowDown, HelpCircle, MessageSquare } from 'lucide-react';
-import { ChatMessage, ChatCommandType, Settings, GEMINI_MODEL, GeminiResponse } from '../types';
+import { ChatMessage, ChatCommandType, Settings, GEMINI_MODEL, GeminiResponse, TRANSLATION_LANGUAGES } from '../types';
 import { Translations } from '../translations';
 import {
   generateSummaryWithContext,
@@ -777,7 +777,13 @@ If the transcript is short or introductory, just describe what's being talked ab
           case '/talk-suggestions':
             prompt = 'Based on the recent discussion and context, give me 3 short talking points I could say. Keep each point 1-2 sentences max. Format as:\n1. [short talking point]\n2. [short talking point]\n3. [short talking point]\nStart directly with the numbered list.';
             break;
-          case '/catch-up':
+          case '/catch-up': {
+            const lang = settings.ai?.translation_language;
+            const langName = lang && lang !== 'none' ? TRANSLATION_LANGUAGES[lang] : null;
+            const whatTheySaidNote = !langName && appLanguage === 'vi' ? ' Write this part in Vietnamese.' : '';
+            const translatedSection = langName
+              ? `\n\n🌐 ${langName}:\n[The "What they said" part translated into ${langName}, natural and simple.]`
+              : '';
             prompt = `I missed or didn't understand what was just said in the meeting. These are the last lines of the live transcript (speech-to-text, so it may contain recognition errors and has no speaker names):
 """
 ${args}
@@ -786,7 +792,7 @@ ${args}
 Reply in exactly this format, plain text, no markdown:
 
 🗣 What they said:
-[1-2 simple sentences explaining what was said or asked, fixing obvious recognition errors.${appLanguage === 'vi' ? ' Write this part in Vietnamese.' : ''}]
+[1-2 simple sentences explaining what was said or asked, fixing obvious recognition errors.${whatTheySaidNote}]${translatedSection}
 
 💬 Say this:
 [2-4 sentences in first person that I can read aloud right now, in simple spoken English: answer what was asked, or continue the conversation naturally from there.]
@@ -794,6 +800,7 @@ Reply in exactly this format, plain text, no markdown:
 ❓ If unsure, ask:
 [One short, polite sentence asking them to clarify or repeat, naming the topic.]`;
             break;
+          }
           case '/ask-about-line':
             prompt = `Generate 5-7 questions I can ask about this statement. Include different types:
 - Simple clarification questions
