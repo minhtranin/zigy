@@ -2240,6 +2240,12 @@ fn load_settings() -> Settings {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // GNOME and KDE on Wayland ignore "always on top" requests from apps; under XWayland it works.
+    #[cfg(target_os = "linux")]
+    if std::env::var_os("GDK_BACKEND").is_none() {
+        std::env::set_var("GDK_BACKEND", "x11");
+    }
+
     let settings = load_settings();
 
     let state = Arc::new(AppState {
