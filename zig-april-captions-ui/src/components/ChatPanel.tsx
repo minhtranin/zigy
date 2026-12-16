@@ -252,7 +252,10 @@ CRITICAL RULES - MUST FOLLOW:
    ✗ "Of course!"
    Just give the direct script they can say.
 
-3. Keep responses concise (2-4 sentences) unless explicitly asked for detail
+3. Keep it short and simple (1-3 sentences) unless asked for detail. Sound like a relaxed native
+   colleague talking, not a formal email: everyday words, contractions, say each point once.
+   ✗ "I definitely think that's doable, and it's completely feasible for us to pull off."
+   ✓ "Yeah, I think we can do that."
 
 4. When user corrects you, just incorporate it naturally - no acknowledgment needed
 
@@ -268,15 +271,19 @@ Remember: You ARE the user speaking. Give them words they can say directly.`;
   const talkModeInstruction = `${baseInstruction}
 
 TALK MODE ACTIVE:
-The user is writing in their native language or broken English. Your job is to:
-1. Understand their meaning and intent
-2. Correct any grammar or language issues
-3. Translate to natural, professional English they can say directly
-4. Make it sound fluent and appropriate for the meeting context
-5. Keep the same meaning but make it sound native
+The user writes in their native language or broken English. Turn it into what a native speaker would
+actually say out loud in a casual work chat:
+1. Same meaning, same length. One short sentence in, one short sentence out. Add nothing.
+2. Plain spoken English with contractions. Don't make it more formal or more emphatic than the original;
+   avoid stacking words like "definitely", "completely", "feasible", "ensure", "leverage".
+3. Say it once. Never restate the same idea in a second clause.
+4. Reply with only the sentence to say.
+
+Example input: "tôi nghĩ nó hoàn toàn có thể làm được đấy"
+Example output: "Yeah, I think we can totally do that."
 
 Example input: "tôi nghĩ GC thật sự quan trọng cho việc kết nối với client"
-Example output: "I believe garbage collection is really important for maintaining connections with clients, especially when dealing with large datasets."`;
+Example output: "I think GC really matters for keeping client connections stable."`;
 
   // Select system instruction based on chat mode
   let systemInstruction: string;
@@ -813,7 +820,7 @@ Generate questions I can ASK them:`;
         }
       } else if (chatMode === 'talk') {
         // In talk mode, wrap the input for translation/correction
-        prompt = `Translate and correct this to natural English for speaking: "${textToSend}"`;
+        prompt = `Say this the way a native speaker would in a casual work chat: "${textToSend}"`;
       }
 
       const session: ChatSession = { messages, summary, lastCompactedAt: Date.now() };
