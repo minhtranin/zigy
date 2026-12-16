@@ -129,6 +129,7 @@ export interface Translations {
   suggestions: string;
   aiTools: string;
   missedThatHint: string;
+  pinWaylandHint: string;
   nothingTranscribedYet: string;
   respondToLastPoint: string;
   addMyOpinion: string;
@@ -307,6 +308,7 @@ export const translations: Record<AppLanguage, Translations> = {
     suggestions: 'Suggestions',
     aiTools: 'AI tools',
     missedThatHint: 'Explain the last few lines of the conversation and give me a script to reply',
+    pinWaylandHint: 'Wayland does not let apps stay on top by themselves. Press Alt+Space and choose "Always on Top".',
     nothingTranscribedYet: 'Nothing has been transcribed yet. Start captions first.',
     respondToLastPoint: 'Respond to last point',
     addMyOpinion: 'Add my opinion',
@@ -511,6 +513,7 @@ export const translations: Record<AppLanguage, Translations> = {
     suggestions: 'Gợi ý',
     aiTools: 'Công cụ AI',
     missedThatHint: 'Giải thích vài câu cuối của cuộc trò chuyện và gợi ý câu để trả lời',
+    pinWaylandHint: 'Wayland không cho ứng dụng tự giữ trên cùng. Nhấn Alt+Space và chọn "Always on Top".',
     nothingTranscribedYet: 'Chưa có nội dung nào được ghi lại. Hãy bắt đầu phụ đề trước.',
     respondToLastPoint: 'Phản hồi điểm trước',
     addMyOpinion: 'Thêm ý kiến',

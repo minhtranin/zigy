@@ -2238,11 +2238,20 @@ fn load_settings() -> Settings {
     Settings::default()
 }
 
+// Wayland gives apps no way to stay on top; only X11/XWayland windows honour setAlwaysOnTop.
+#[tauri::command]
+fn pin_needs_window_menu() -> bool {
+    cfg!(target_os = "linux")
+        && std::env::var_os("WAYLAND_DISPLAY").is_some()
+        && std::env::var("GDK_BACKEND").map_or(true, |b| b != "x11")
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // GNOME and KDE on Wayland ignore "always on top" requests from apps; under XWayland it works.
+    // Not in the AppImage: its bundled GTK/WebKit lose keyboard focus on every click under XWayland.
     #[cfg(target_os = "linux")]
-    if std::env::var_os("GDK_BACKEND").is_none() {
+    if std::env::var_os("GDK_BACKEND").is_none() && std::env::var_os("APPIMAGE").is_none() {
         std::env::set_var("GDK_BACKEND", "x11");
     }
 
@@ -2266,6 +2275,7 @@ pub fn run() {
         .plugin(tauri_plugin_fs::init())
         .manage(state)
         .invoke_handler(tauri::generate_handler![
+            pin_needs_window_menu,
             start_captions,
             stop_captions,
             is_running,

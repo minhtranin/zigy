@@ -87,6 +87,13 @@ function App() {
     if (seeThrough) applySeeThroughStyles();
   }, [seeThrough]);
 
+  const [showPinHint, setShowPinHint] = useState(false);
+  useEffect(() => {
+    if (!showPinHint) return;
+    const timer = setTimeout(() => setShowPinHint(false), 8000);
+    return () => clearTimeout(timer);
+  }, [showPinHint]);
+
   const togglePinned = async () => {
     const next = !pinned;
     try {
@@ -94,6 +101,7 @@ function App() {
       await win.setAlwaysOnTop(next);
       await win.setVisibleOnAllWorkspaces(next);
       setPinned(next);
+      setShowPinHint(next && (await invoke<boolean>('pin_needs_window_menu')));
     } catch (e) {
       console.error('Failed to pin window:', e);
     }
@@ -424,6 +432,14 @@ function App() {
         pinned={pinned}
         onTogglePinned={togglePinned}
       />
+      {showPinHint && (
+        <div
+          className="mx-2 mt-2 px-3 py-2 text-xs rounded-md border border-gray-300 dark:border-[#30363D] bg-white dark:bg-[#161B22] cursor-pointer"
+          onClick={() => setShowPinHint(false)}
+        >
+          {t.pinWaylandHint}
+        </div>
+      )}
 
       {/* Main Content Area */}
       {simpleMode ? (
