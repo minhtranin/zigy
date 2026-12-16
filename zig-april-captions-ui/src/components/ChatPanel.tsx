@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { invoke } from '@tauri-apps/api/core';
-import { Send, Loader2, RefreshCw, MessageCircle, Languages, Globe, Info, LifeBuoy, WandSparkles } from 'lucide-react';
+import { Send, Loader2, RefreshCw, MessageCircle, Languages, Globe, Info, LifeBuoy, WandSparkles, Lightbulb } from 'lucide-react';
 import { ChatMessage, ChatCommandType, Settings, GEMINI_MODEL, GeminiResponse } from '../types';
 import { Translations } from '../translations';
 import {
@@ -435,7 +435,7 @@ const RESPONSE_SUGGESTIONS: PromptSuggestion[] = [
   { label: '1 vs 1', prompt: 'Make that more direct and personal, addressing one person casually (use "you", "bro", "mate" - like talking 1-on-1 instead of to a group)', icon: '👥' },
 ];
 
-export function ChatPanel({ settings, onSettingsChange, sessionId, fontSize, t, externalCommand, onExternalCommandProcessed, autoSummaryForChat, onAutoSummaryProcessed, chatClearSignal }: ChatPanelProps) {
+export function ChatPanel({ settings, sessionId, fontSize, t, externalCommand, onExternalCommandProcessed, autoSummaryForChat, onAutoSummaryProcessed, chatClearSignal }: ChatPanelProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [summary, setSummary] = useState<string>('');
   const [inputText, setInputText] = useState('');
@@ -450,9 +450,7 @@ export function ChatPanel({ settings, onSettingsChange, sessionId, fontSize, t, 
   const [streaming, setStreaming] = useState<{ id: string; done: boolean } | null>(null);
   const endStreaming = useCallback(() => setStreaming(null), []);
   const [currentTips, setCurrentTips] = useState<string[]>([]);
-  const [useExternalKnowledge, setUseExternalKnowledge] = useState(
-    settings.ai?.use_external_knowledge || false
-  );
+  const useExternalKnowledge = settings.ai?.use_external_knowledge ?? false;
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -482,10 +480,6 @@ export function ChatPanel({ settings, onSettingsChange, sessionId, fontSize, t, 
   const translateLanguage = settings.ai?.translation_language || 'Vietnamese';
   const appLanguage = settings.language || 'en';
 
-  // Sync useExternalKnowledge with settings when settings change
-  useEffect(() => {
-    setUseExternalKnowledge(settings.ai?.use_external_knowledge || false);
-  }, [settings.ai?.use_external_knowledge]);
 
   const TOKEN_THRESHOLD = 12000;  // Snapshot at 12K tokens (~6 min conversation) - maximum speed
   const COMPACT_KEEP_RECENT = 6;  // Keep last 6 messages when compacting
@@ -924,21 +918,6 @@ Generate questions I can ASK them:`;
     }
   };
 
-  // Handle external knowledge toggle change and persist
-  const handleExternalKnowledgeChange = (checked: boolean) => {
-    setUseExternalKnowledge(checked);
-    onSettingsChange({
-      ...settings,
-      ai: {
-        ...settings.ai,
-        api_key: settings.ai?.api_key || '',
-        model: GEMINI_MODEL,
-        translation_language: settings.ai?.translation_language,
-        use_external_knowledge: checked,
-      },
-    });
-  };
-
   // Fixed-positioned so the rewrite menu can sit right of the button, outside the bubble and the
   // scrolling list, instead of covering the message text.
   const handleRefineHover = (e: React.MouseEvent<HTMLElement>) => {
@@ -952,7 +931,7 @@ Generate questions I can ASK them:`;
 
   return (
     <div className="flex flex-col h-full bg-white dark:bg-[#010409]">
-      {messages.length > 0 && (
+      {messages.length > 0 && (currentTips.length > 0 || isCompacting) && (
       <div className="flex items-center justify-between px-3 py-1.5 border-b border-gray-200 dark:border-[#30363D]">
         <div className="flex items-center gap-2 min-w-0">
           {currentTips.length > 0 && (
@@ -961,7 +940,6 @@ Generate questions I can ASK them:`;
         </div>
         <div className="flex items-center gap-2">
           {isCompacting && <span className="text-xs text-yellow-500">compacting...</span>}
-          <button onClick={clearHistory} className="text-xs text-red-500 hover:text-red-600">{t.clear}</button>
         </div>
       </div>
       )}
@@ -1060,107 +1038,105 @@ Generate questions I can ASK them:`;
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Default/Response Suggestions */}
-      {!isLoading && (
-        <div className="px-3 py-2 border-t border-gray-100 dark:border-[#30363D]">
-          <div className="flex flex-wrap gap-1.5">
-            {currentSuggestions.map((suggestion, idx) => (
-              <button
-                key={idx}
-                onClick={() => handleSuggestionClick(suggestion)}
-                disabled={!apiKey}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-900 dark:text-white rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] transition-colors disabled:opacity-50"
-              >
-                {suggestion.icon && <span>{suggestion.icon}</span>}
-                <span>{suggestion.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Dynamic Context Suggestions */}
-      {!isLoading && transcriptText && (
-        <div className="px-3 py-2 border-t border-gray-100 dark:border-[#30363D] bg-slate-50/50 dark:bg-[#0D1117]">
-          <div className="flex items-center gap-2 mb-1.5">
-            <button
-              onClick={loadDynamicSuggestions}
-              disabled={isLoadingDynamic || !apiKey}
-              className="text-xs text-slate-800 dark:text-neutral-300 font-medium hover:text-black dark:hover:text-white disabled:opacity-50"
-              title="Refresh suggestions"
-            >
-              {t.contextSuggestions}
-            </button>
-            <button
-              onClick={loadDynamicSuggestions}
-              disabled={isLoadingDynamic || !apiKey}
-              className="p-0.5 text-slate-700 hover:text-slate-700 disabled:opacity-50"
-              title="Refresh suggestions"
-            >
-              <RefreshCw size={12} className={isLoadingDynamic ? 'animate-spin' : ''} />
-            </button>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {isLoadingDynamic ? (
-              <span className="text-xs text-gray-500">Loading...</span>
-            ) : dynamicSuggestions.length > 0 ? (
-              dynamicSuggestions.map((suggestion, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => handleSuggestionClick(suggestion)}
-                  disabled={!apiKey}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-900 dark:text-white rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] transition-colors disabled:opacity-50"
-                >
-                  {suggestion.icon && <span>{suggestion.icon}</span>}
-                  <span>{suggestion.label}</span>
-                </button>
-              ))
-            ) : (
-              // Show default context-aware suggestions when AI hasn't loaded yet
-              <>
-                <button onClick={() => handleSend('What should I say next?')} disabled={!apiKey} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-900 dark:text-white rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] transition-colors disabled:opacity-50">
-                  <span>💬</span><span>{t.whatToSayNext}</span>
-                </button>
-                <button onClick={() => handleSend('Help me respond to the last point')} disabled={!apiKey} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-900 dark:text-white rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] transition-colors disabled:opacity-50">
-                  <span>💡</span><span>{t.respondToLastPoint}</span>
-                </button>
-                <button onClick={() => handleSend('I want to add my opinion on this topic')} disabled={!apiKey} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-900 dark:text-white rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] transition-colors disabled:opacity-50">
-                  <span>🎯</span><span>{t.addMyOpinion}</span>
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-      )}
-
       {/* Input with Talk Mode toggle */}
       <div className="border-t border-gray-200 dark:border-[#30363D] p-3">
-        <button
-          onClick={handleCatchUp}
-          disabled={isLoading || !apiKey}
-          title={t.missedThatHint}
-          className="w-full mb-2 px-2 py-1 flex items-center justify-center gap-1.5 text-xs font-semibold rounded-md border border-amber-300 dark:border-amber-700 bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/50 transition-colors disabled:opacity-50"
-        >
-          {isLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <LifeBuoy className="w-3.5 h-3.5" />}
-          <span>{t.missedThat}</span>
-        </button>
+        <div className="flex gap-1.5 mb-2">
+          <button
+            onClick={handleCatchUp}
+            disabled={isLoading || !apiKey}
+            title={t.missedThatHint}
+            className="flex-1 px-2 py-1 flex items-center justify-center gap-1.5 text-xs font-semibold rounded-md border border-amber-300 dark:border-amber-700 bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/50 transition-colors disabled:opacity-50"
+          >
+            {isLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <LifeBuoy className="w-3.5 h-3.5" />}
+            <span>{t.missedThat}</span>
+          </button>
+
+          {/* Suggestions: a mini menu on hover keeps the input area to one line */}
+          <div className="relative group/sugg flex">
+            <button
+              disabled={isLoading}
+              className="px-2 py-1 flex items-center gap-1 text-xs font-semibold rounded-md border border-gray-300 dark:border-[#30363D] hover:bg-gray-100 dark:hover:bg-[#21262D] disabled:opacity-50"
+            >
+              <Lightbulb className="w-3.5 h-3.5" />
+              <span>{t.suggestions}</span>
+            </button>
+            {!isLoading && (
+              <div className="absolute bottom-full right-0 z-30 pb-1 hidden group-hover/sugg:block group-focus-within/sugg:block">
+                <div className="w-64 max-h-80 overflow-y-auto py-1 rounded-md border border-gray-200 dark:border-[#30363D] bg-white dark:bg-[#161B22] shadow-lg">
+                  {currentSuggestions.map((suggestion, idx) => (
+                    <button key={idx} onClick={() => handleSuggestionClick(suggestion)} disabled={!apiKey} className="flex items-center gap-1.5 w-full px-2.5 py-1 text-xs text-left rounded hover:bg-gray-100 dark:hover:bg-[#21262D] disabled:opacity-50">
+                      {suggestion.icon && <span>{suggestion.icon}</span>}
+                      <span>{suggestion.label}</span>
+                    </button>
+                  ))}
+
+                  {transcriptText && (
+                    <>
+                      <div className="flex items-center justify-between mt-1 pt-1.5 pb-0.5 px-2.5 border-t border-gray-200 dark:border-[#30363D]">
+                        <span className="text-[11px] uppercase tracking-wider opacity-70">{t.contextSuggestions}</span>
+                        <button
+                          onClick={loadDynamicSuggestions}
+                          disabled={isLoadingDynamic || !apiKey}
+                          className="p-0.5 opacity-70 hover:opacity-100 disabled:opacity-30"
+                          title="Refresh suggestions"
+                        >
+                          <RefreshCw size={12} className={isLoadingDynamic ? 'animate-spin' : ''} />
+                        </button>
+                      </div>
+                      {isLoadingDynamic ? (
+                        <div className="px-2.5 py-1 text-xs opacity-70">Loading...</div>
+                      ) : dynamicSuggestions.length > 0 ? (
+                        dynamicSuggestions.map((suggestion, idx) => (
+                          <button key={idx} onClick={() => handleSuggestionClick(suggestion)} disabled={!apiKey} className="flex items-center gap-1.5 w-full px-2.5 py-1 text-xs text-left rounded hover:bg-gray-100 dark:hover:bg-[#21262D] disabled:opacity-50">
+                            {suggestion.icon && <span>{suggestion.icon}</span>}
+                            <span>{suggestion.label}</span>
+                          </button>
+                        ))
+                      ) : (
+                        <>
+                          <button onClick={() => handleSend('What should I say next?')} disabled={!apiKey} className="flex items-center gap-1.5 w-full px-2.5 py-1 text-xs text-left rounded hover:bg-gray-100 dark:hover:bg-[#21262D] disabled:opacity-50">
+                            <span>💬</span><span>{t.whatToSayNext}</span>
+                          </button>
+                          <button onClick={() => handleSend('Help me respond to the last point')} disabled={!apiKey} className="flex items-center gap-1.5 w-full px-2.5 py-1 text-xs text-left rounded hover:bg-gray-100 dark:hover:bg-[#21262D] disabled:opacity-50">
+                            <span>💡</span><span>{t.respondToLastPoint}</span>
+                          </button>
+                          <button onClick={() => handleSend('I want to add my opinion on this topic')} disabled={!apiKey} className="flex items-center gap-1.5 w-full px-2.5 py-1 text-xs text-left rounded hover:bg-gray-100 dark:hover:bg-[#21262D] disabled:opacity-50">
+                            <span>🎯</span><span>{t.addMyOpinion}</span>
+                          </button>
+                        </>
+                      )}
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+          {messages.length > 0 && (
+            <button
+              onClick={clearHistory}
+              className="px-2 py-1 text-xs font-semibold rounded-md border border-gray-300 dark:border-[#30363D] text-red-500 hover:bg-gray-100 dark:hover:bg-[#21262D]"
+            >
+              {t.clear}
+            </button>
+          )}
+        </div>
         <div className="flex gap-1.5">
           {/* Chat Mode Toggle - 3 modes: Script, Info, Talk */}
           <button
             onClick={() => setChatMode(prev => prev === 'script' ? 'info' : prev === 'info' ? 'talk' : 'script')}
-            className={`px-2 py-1 rounded-md border transition-colors flex items-center gap-1 ${
+            className={`shrink-0 px-2 py-1 rounded-md border transition-colors flex items-center ${
               chatMode === 'script'
                 ? 'bg-indigo-100 dark:bg-indigo-900/30 border-indigo-300 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300'
                 : chatMode === 'info'
                   ? 'bg-amber-100 dark:bg-amber-900/30 border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300'
                   : 'bg-green-100 dark:bg-green-900/30 border-green-300 dark:border-green-700 text-green-700 dark:text-green-300'
             }`}
+            aria-label={`Mode: ${chatMode}`}
             title={`Mode: ${chatMode.toUpperCase()} (${t.pressTabToSwitchModes || 'Press Tab to switch'}: Script → Info → Talk)`}
           >
             {chatMode === 'script' && <MessageCircle className="w-3.5 h-3.5" />}
             {chatMode === 'info' && <Info className="w-3.5 h-3.5" />}
             {chatMode === 'talk' && <Languages className="w-3.5 h-3.5" />}
-            <span className="text-xs font-medium capitalize">{chatMode}</span>
           </button>
 
           <input
@@ -1203,26 +1179,6 @@ Generate questions I can ASK them:`;
           </button>
         </div>
         
-        {/* External Knowledge Toggle */}
-        <div className="mt-2 flex items-center gap-2">
-          <label className="flex items-center gap-1.5 cursor-pointer text-xs text-slate-800 dark:text-neutral-300 hover:text-black dark:hover:text-white">
-            <input
-              type="checkbox"
-              checked={useExternalKnowledge}
-              onChange={(e) => handleExternalKnowledgeChange(e.target.checked)}
-              className="w-3.5 h-3.5 rounded border-slate-300 dark:border-[#30363D] text-indigo-600 focus:ring-indigo-500 focus:ring-offset-0 cursor-pointer"
-            />
-            <Globe className="w-3.5 h-3.5" />
-            <span>{t.allowGeneralKnowledge || 'Allow general knowledge'}</span>
-          </label>
-          <span 
-            className="text-slate-500 dark:text-neutral-500 cursor-help" 
-            title="When enabled, AI can use knowledge beyond the conversation context to provide more complete answers"
-          >
-            ⓘ
-          </span>
-        </div>
-
         {chatMode !== 'script' && (
           <div className={`mt-1 text-xs flex items-center gap-1 ${
             chatMode === 'info'

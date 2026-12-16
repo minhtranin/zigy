@@ -83,6 +83,7 @@ export function SettingsPanel({
     onSettingsChange({
       ...settings,
       ai: {
+        ...settings.ai,
         api_key: apiKey,
         model: GEMINI_MODEL,
         translation_language: settings.ai?.translation_language,
@@ -94,6 +95,7 @@ export function SettingsPanel({
     onSettingsChange({
       ...settings,
       ai: {
+        ...settings.ai,
         api_key: settings.ai?.api_key || '',
         model,
         translation_language: settings.ai?.translation_language,
@@ -105,9 +107,22 @@ export function SettingsPanel({
     onSettingsChange({
       ...settings,
       ai: {
+        ...settings.ai,
         api_key: settings.ai?.api_key || '',
         model: GEMINI_MODEL,
         translation_language: language,
+      },
+    });
+  };
+
+  const handleExternalKnowledgeChange = (checked: boolean) => {
+    onSettingsChange({
+      ...settings,
+      ai: {
+        ...settings.ai,
+        api_key: settings.ai?.api_key || '',
+        model: GEMINI_MODEL,
+        use_external_knowledge: checked,
       },
     });
   };
@@ -191,6 +206,18 @@ export function SettingsPanel({
               </option>
             ))}
           </select>
+        </SettingRow>
+
+        <SettingRow label={`${t.generalKnowledge}:`}>
+          <label className="flex items-start gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={settings.ai?.use_external_knowledge ?? false}
+              onChange={(e) => handleExternalKnowledgeChange(e.target.checked)}
+              className="mt-0.5 w-4 h-4 shrink-0 cursor-pointer"
+            />
+            <span className="text-xs opacity-80">{t.allowGeneralKnowledgeHint}</span>
+          </label>
         </SettingRow>
       </Section>
 

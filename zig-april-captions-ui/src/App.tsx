@@ -258,7 +258,7 @@ function App() {
     />
   );
 
-  const renderControlBar = (section: 'all' | 'primary' | 'ai') => (
+  const renderControlBar = (section: 'all' | 'primary') => (
     <ControlBar
       section={section}
       isRunning={isRunning}
@@ -349,7 +349,6 @@ function App() {
         {showCaptionTools && (
           <div className="h-[38vh] flex flex-col gap-2 min-h-0">
             <div className="flex-1 min-h-0 overflow-hidden">{historyPanel}</div>
-            {renderControlBar('ai')}
           </div>
         )}
       </div>

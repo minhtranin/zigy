@@ -1,3 +1,4 @@
+import { Sparkles } from 'lucide-react';
 import { Translations } from '../translations';
 
 interface Props {
@@ -23,8 +24,8 @@ interface Props {
   hasMeetingContext: boolean;
   // Send commands to chat
   onAddCommandToChat?: (command: string, text?: string) => void;
-  // 'primary' = Start/Stop + Clear only, 'ai' = the AI buttons only (narrow layout splits them)
-  section?: 'all' | 'primary' | 'ai';
+  // 'primary' = bare buttons for the narrow layout, 'all' = boxed with the error message
+  section?: 'all' | 'primary';
 }
 
 export function ControlBar({
@@ -118,11 +119,7 @@ export function ControlBar({
     <>
       {/* AI Features - consistent slate color for all buttons except Start/Stop */}
       <button
-        className={`px-2.5 py-1 text-xs rounded-full transition-colors ${
-          hasMeetingContext
-            ? 'bg-emerald-200 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-300 dark:hover:bg-emerald-900/60'
-            : 'bg-slate-200 dark:bg-[#21262D] text-slate-900 dark:text-white hover:bg-slate-300 dark:hover:bg-[#30363D]'
-        }`}
+        className="w-full px-3 py-1 text-xs text-left whitespace-nowrap hover:bg-gray-100 dark:hover:bg-[#21262D] disabled:opacity-40 disabled:cursor-not-allowed"
         onClick={onInitMeeting}
         title={hasMeetingContext ? 'Meeting context set - click to update' : 'Set meeting context'}
       >
@@ -130,7 +127,7 @@ export function ControlBar({
       </button>
 
       <button
-        className="px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-900 dark:text-white rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        className="w-full px-3 py-1 text-xs text-left whitespace-nowrap hover:bg-gray-100 dark:hover:bg-[#21262D] disabled:opacity-40 disabled:cursor-not-allowed"
         onClick={handleGreeting}
         disabled={!canGenerateGreeting}
         title="Generate ice-breaker questions in chat"
@@ -139,7 +136,7 @@ export function ControlBar({
       </button>
 
       <button
-        className="px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-900 dark:text-white rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        className="w-full px-3 py-1 text-xs text-left whitespace-nowrap hover:bg-gray-100 dark:hover:bg-[#21262D] disabled:opacity-40 disabled:cursor-not-allowed"
         onClick={handleTalkSuggestions}
         disabled={!canGenerateAI}
         title="Get short talking points about recent discussion"
@@ -148,7 +145,7 @@ export function ControlBar({
       </button>
 
       <button
-        className="px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-900 dark:text-white rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        className="w-full px-3 py-1 text-xs text-left whitespace-nowrap hover:bg-gray-100 dark:hover:bg-[#21262D] disabled:opacity-40 disabled:cursor-not-allowed"
         onClick={handleSummary}
         disabled={!canGenerateAI}
         title={t.summaryBtnTooltip}
@@ -157,7 +154,7 @@ export function ControlBar({
       </button>
 
       <button
-        className="px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-900 dark:text-white rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        className="w-full px-3 py-1 text-xs text-left whitespace-nowrap hover:bg-gray-100 dark:hover:bg-[#21262D] disabled:opacity-40 disabled:cursor-not-allowed"
         onClick={handleFullSummary}
         disabled={!canGenerateAI}
         title={t.fullSummaryBtnTooltip}
@@ -166,7 +163,7 @@ export function ControlBar({
       </button>
 
       <button
-        className="px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-900 dark:text-white rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        className="w-full px-3 py-1 text-xs text-left whitespace-nowrap hover:bg-gray-100 dark:hover:bg-[#21262D] disabled:opacity-40 disabled:cursor-not-allowed"
         onClick={handleQuestions}
         disabled={!canGenerateAI}
         title="Generate questions in chat"
@@ -176,23 +173,38 @@ export function ControlBar({
     </>
   );
 
+  const aiMenu = (openUp: boolean) => (
+    <div className="relative group/ai flex">
+      <button className="flex items-center gap-1 px-2.5 py-1 text-xs bg-slate-200 dark:bg-[#21262D] text-slate-900 dark:text-white rounded-full hover:bg-slate-300 dark:hover:bg-[#30363D] transition-colors">
+        <Sparkles size={12} />
+        {t.aiTools}
+      </button>
+      <div className={`absolute left-0 z-30 hidden group-hover/ai:block group-focus-within/ai:block ${openUp ? 'bottom-full pb-1' : 'top-full pt-1'}`}>
+        <div className="flex flex-col py-1 rounded-md border border-gray-200 dark:border-[#30363D] bg-white dark:bg-[#161B22] shadow-lg">
+          {aiButtons}
+        </div>
+      </div>
+    </div>
+  );
+
   if (section === 'primary') {
-    return <div className="flex gap-1.5 items-center">{primaryButtons}</div>;
+    return (
+      <div className="flex gap-1.5 items-center">
+        {primaryButtons}
+        {aiMenu(false)}
+      </div>
+    );
   }
 
   return (
     <div className="flex flex-col gap-1.5 p-2 bg-white dark:bg-[#0D1117] rounded-lg border border-gray-200 dark:border-[#30363D]">
-      <div className="flex gap-1.5 flex-wrap items-center">
-        {section === 'all' && (
-          <>
-            {primaryButtons}
-            <div className="h-4 w-px bg-slate-300 dark:bg-[#30363D]"></div>
-          </>
-        )}
-        {aiButtons}
+      <div className="flex gap-1.5 items-center">
+        {primaryButtons}
+        <div className="h-4 w-px bg-slate-300 dark:bg-[#30363D]"></div>
+        {aiMenu(true)}
       </div>
 
-      {section === 'all' && error && (
+      {error && (
         <div className="p-2 text-xs text-red-700 bg-red-100 dark:bg-red-900/20 dark:text-red-400 border border-red-200 dark:border-red-900/30 rounded-md">
           {error}
         </div>

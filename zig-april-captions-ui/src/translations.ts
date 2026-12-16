@@ -126,6 +126,8 @@ export interface Translations {
   contextSuggestions: string;
   whatToSayNext: string;
   missedThat: string;
+  suggestions: string;
+  aiTools: string;
   missedThatHint: string;
   nothingTranscribedYet: string;
   respondToLastPoint: string;
@@ -138,6 +140,8 @@ export interface Translations {
   trySuggestion: string;
   translateToLanguage: string;
   allowGeneralKnowledge: string;
+  generalKnowledge: string;
+  allowGeneralKnowledgeHint: string;
   infoModeHint: string;
   pressTabToSwitchModes: string;
 
@@ -299,7 +303,9 @@ export const translations: Record<AppLanguage, Translations> = {
     // Chat Panel UI
     contextSuggestions: 'Context suggestions',
     whatToSayNext: 'What to say next?',
-    missedThat: 'I missed that — what do I say?',
+    missedThat: 'I missed that',
+    suggestions: 'Suggestions',
+    aiTools: 'AI tools',
     missedThatHint: 'Explain the last few lines of the conversation and give me a script to reply',
     nothingTranscribedYet: 'Nothing has been transcribed yet. Start captions first.',
     respondToLastPoint: 'Respond to last point',
@@ -312,6 +318,8 @@ export const translations: Record<AppLanguage, Translations> = {
     trySuggestion: 'Try a suggestion or type your message',
     translateToLanguage: 'Translate',
     allowGeneralKnowledge: 'Allow general knowledge',
+    generalKnowledge: 'General Knowledge',
+    allowGeneralKnowledgeHint: 'Let the AI use knowledge beyond your meeting and saved notes for fuller answers',
     infoModeHint: 'ℹ️ Info mode: Get answers about the conversation',
     pressTabToSwitchModes: '• Press Tab to switch modes',
 
@@ -499,7 +507,9 @@ export const translations: Record<AppLanguage, Translations> = {
     // Chat Panel UI
     contextSuggestions: 'Gợi ý theo ngữ cảnh',
     whatToSayNext: 'Nói gì tiếp?',
-    missedThat: 'Tôi nghe sót — nên nói gì?',
+    missedThat: 'Tôi nghe sót',
+    suggestions: 'Gợi ý',
+    aiTools: 'Công cụ AI',
     missedThatHint: 'Giải thích vài câu cuối của cuộc trò chuyện và gợi ý câu để trả lời',
     nothingTranscribedYet: 'Chưa có nội dung nào được ghi lại. Hãy bắt đầu phụ đề trước.',
     respondToLastPoint: 'Phản hồi điểm trước',
@@ -512,6 +522,8 @@ export const translations: Record<AppLanguage, Translations> = {
     trySuggestion: 'Thử một gợi ý hoặc nhập tin nhắn',
     translateToLanguage: 'Dịch',
     allowGeneralKnowledge: 'Cho phép sử dụng kiến thức ngoài',
+    generalKnowledge: 'Kiến thức chung',
+    allowGeneralKnowledgeHint: 'Cho phép AI dùng kiến thức ngoài cuộc họp và ghi chú đã lưu để trả lời đầy đủ hơn',
     infoModeHint: 'ℹ️ Chế độ thông tin: Trả lời câu hỏi về cuộc hội thoại',
     pressTabToSwitchModes: '• Nhấn Tab để chuyển chế độ',
 
