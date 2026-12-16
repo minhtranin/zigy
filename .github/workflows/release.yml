@@ -71,7 +71,8 @@ jobs:
         include:
           - platform: 'ubuntu-22.04'
             target: 'x86_64-unknown-linux-gnu'
-            bundle: 'appimage'
+            # The .deb runs on the system's GTK/WebKit, so Pin works through XWayland there.
+            bundle: 'appimage,deb'
           # Zig 0.13 cannot link against the macOS 26 SDK that macos-latest now ships.
           - platform: 'macos-15'
             target: 'aarch64-apple-darwin'
@@ -1104,6 +1105,24 @@ jobs:
             -H "Content-Type: application/octet-stream" \
             --data-binary @"$APPIMAGE" \
             "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/${{ needs.create-release.outputs.release_id }}/assets?name=${ASSET_NAME}" \
+            | python3 -c "import sys,json; r=json.load(sys.stdin); print('✓ Uploaded:', r.get('browser_download_url', r))"
+
+      - name: Upload .deb (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          DEB=$(find "$(pwd)/zig-april-captions-ui/src-tauri/target" -name "*.deb" -type f | head -1)
+          if [ -z "$DEB" ]; then
+            echo "No .deb found"
+            exit 1
+          fi
+          curl -s -X POST \
+            -H "Authorization: token $GITHUB_TOKEN" \
+            -H "Content-Type: application/octet-stream" \
+            --data-binary @"$DEB" \
+            "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/${{ needs.create-release.outputs.release_id }}/assets?name=$(basename "$DEB")" \
             | python3 -c "import sys,json; r=json.load(sys.stdin); print('✓ Uploaded:', r.get('browser_download_url', r))"
 
       - name: Fix rpaths and re-sign binary in macOS DMG
