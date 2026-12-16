@@ -26,7 +26,7 @@ const MERGE_MAX_GAP_MS = 3000;     // Merge if time gap is less than 3 seconds
  * Smart merge: Combines short consecutive lines into longer sentences
  * Returns the new history array, text to persist, and whether it was a merge
  */
-function addLineWithSmartMerge(newLine: string): { history: string[], persistText: string, wasMerged: boolean } {
+function addLineWithSmartMerge(newLine: string): { history: string[], persistText: string, wasMerged: boolean, duplicate?: boolean } {
   const now = Date.now();
   const timeSinceLastLine = now - lastLineAddedTime;
   lastLineAddedTime = now;
@@ -43,7 +43,7 @@ function addLineWithSmartMerge(newLine: string): { history: string[], persistTex
   // This prevents duplication when silence timer fires and then final caption arrives
   if (lastLine.endsWith(newLine) || lastLine === newLine) {
     // Already have this text, don't add again
-    return { history: globalHistory, persistText: lastLine, wasMerged: false };
+    return { history: globalHistory, persistText: lastLine, wasMerged: false, duplicate: true };
   }
   
   const lastLineWordCount = lastLine.split(/\s+/).filter(w => w).length;
@@ -256,17 +256,19 @@ export function useCaptions() {
                     const result = addLineWithSmartMerge(oldText);
                     setHistoryRef.current([...result.history]);
 
-                    // Persist to backend - use update if merged, add if new
-                    const command = result.wasMerged ? 'update_last_transcript_line' : 'add_transcript_line';
-                    invoke(command, { line: result.persistText }).catch(e => {
-                      console.error('Failed to persist:', e);
-                    });
-                    // Also save to chat history for context management
-                    addChatEntry('transcript', result.persistText).catch(e => {
-                      console.error('Failed to save to chat history:', e);
-                    });
-                    // Auto-translate via Gemini Live WebSocket
-                    translateText(result.persistText);
+                    if (!result.duplicate) {
+                      // Persist to backend - use update if merged, add if new
+                      const command = result.wasMerged ? 'update_last_transcript_line' : 'add_transcript_line';
+                      invoke(command, { line: result.persistText }).catch(e => {
+                        console.error('Failed to persist:', e);
+                      });
+                      // Also save to chat history for context management
+                      addChatEntry('transcript', result.persistText).catch(e => {
+                        console.error('Failed to save to chat history:', e);
+                      });
+                      // Auto-translate via Gemini Live WebSocket
+                      translateText(result.persistText);
+                    }
                   }
                 }
 
@@ -282,16 +284,18 @@ export function useCaptions() {
                       const result = addLineWithSmartMerge(textToMove);
                       setHistoryRef.current([...result.history]);
 
-                      // Persist to backend - use update if merged, add if new
-                      const command = result.wasMerged ? 'update_last_transcript_line' : 'add_transcript_line';
-                      invoke(command, { line: result.persistText }).catch(e => {
-                        console.error('Failed to persist:', e);
-                      });
-                      addChatEntry('transcript', result.persistText).catch(e => {
-                        console.error('Failed to save to chat history:', e);
-                      });
-                      // Auto-translate via Gemini Live WebSocket
-                      translateText(result.persistText);
+                      if (!result.duplicate) {
+                        // Persist to backend - use update if merged, add if new
+                        const command = result.wasMerged ? 'update_last_transcript_line' : 'add_transcript_line';
+                        invoke(command, { line: result.persistText }).catch(e => {
+                          console.error('Failed to persist:', e);
+                        });
+                        addChatEntry('transcript', result.persistText).catch(e => {
+                          console.error('Failed to save to chat history:', e);
+                        });
+                        // Auto-translate via Gemini Live WebSocket
+                        translateText(result.persistText);
+                      }
 
                       lastText = '';
                       setCurrentTextRef.current('');
@@ -305,17 +309,19 @@ export function useCaptions() {
                   const result = addLineWithSmartMerge(newText);
                   setHistoryRef.current([...result.history]);
 
-                  // Persist to backend - use update if merged, add if new
-                  const command = result.wasMerged ? 'update_last_transcript_line' : 'add_transcript_line';
-                  invoke(command, { line: result.persistText }).catch(e => {
-                    console.error('Failed to persist:', e);
-                  });
-                  // Also save to chat history for context management
-                  addChatEntry('transcript', result.persistText).catch(e => {
-                    console.error('Failed to save to chat history:', e);
-                  });
-                  // Auto-translate via Gemini Live WebSocket
-                  translateText(result.persistText);
+                  if (!result.duplicate) {
+                    // Persist to backend - use update if merged, add if new
+                    const command = result.wasMerged ? 'update_last_transcript_line' : 'add_transcript_line';
+                    invoke(command, { line: result.persistText }).catch(e => {
+                      console.error('Failed to persist:', e);
+                    });
+                    // Also save to chat history for context management
+                    addChatEntry('transcript', result.persistText).catch(e => {
+                      console.error('Failed to save to chat history:', e);
+                    });
+                    // Auto-translate via Gemini Live WebSocket
+                    translateText(result.persistText);
+                  }
                 }
                 lastText = '';
                 setCurrentTextRef.current('');
@@ -337,7 +343,7 @@ export function useCaptions() {
             setStatusRef.current('stopped');
             setIsRunningRef.current(false);
             // Save any remaining current text to history
-            if (lastText && lastText.trim()) {
+            if (lastText && lastText.trim() && !globalHistory[globalHistory.length - 1]?.endsWith(lastText.trim())) {
               const finalText = lastText.trim();
               globalHistory = [...globalHistory, finalText];
               setHistoryRef.current([...globalHistory]);
@@ -491,14 +497,16 @@ export function useCaptions() {
       const result = addLineWithSmartMerge(textToMove);
       setHistory([...result.history]);
 
-      // Persist to backend - use update if merged, add if new
-      const command = result.wasMerged ? 'update_last_transcript_line' : 'add_transcript_line';
-      invoke(command, { line: result.persistText }).catch(e => {
-        console.error('Failed to persist:', e);
-      });
-      addChatEntry('transcript', result.persistText).catch(e => {
-        console.error('Failed to save to chat history:', e);
-      });
+      if (!result.duplicate) {
+        // Persist to backend - use update if merged, add if new
+        const command = result.wasMerged ? 'update_last_transcript_line' : 'add_transcript_line';
+        invoke(command, { line: result.persistText }).catch(e => {
+          console.error('Failed to persist:', e);
+        });
+        addChatEntry('transcript', result.persistText).catch(e => {
+          console.error('Failed to save to chat history:', e);
+        });
+      }
 
       lastText = '';
       setCurrentText('');
