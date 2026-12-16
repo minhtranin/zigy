@@ -72,7 +72,8 @@ jobs:
           - platform: 'ubuntu-22.04'
             target: 'x86_64-unknown-linux-gnu'
             bundle: 'appimage'
-          - platform: 'macos-latest'
+          # Zig 0.13 cannot link against the macOS 26 SDK that macos-latest now ships.
+          - platform: 'macos-15'
             target: 'aarch64-apple-darwin'
             bundle: 'dmg'
           - platform: 'windows-latest'
