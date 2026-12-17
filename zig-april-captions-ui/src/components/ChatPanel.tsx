@@ -900,6 +900,20 @@ Generate questions I can ASK them:`;
     invoke('clear_context_snapshots').catch(() => {});
   };
 
+  // Double-click toggles: drops the translation right below the message if there is one.
+  const handleMessageDoubleClick = (msgId: string, content: string) => {
+    const idx = messages.findIndex(m => m.id === msgId);
+    const next = messages[idx + 1];
+    if (next?.role === 'system' && next.content.startsWith('📝')) {
+      saveSession(messages.filter(m => m.id !== next.id), summary);
+    } else {
+      handleTranslateMessage(msgId, content);
+    }
+  };
+
+  const canDoubleClickTranslate = (msg: ChatMessage) =>
+    msg.role === 'assistant' && streaming?.id !== msg.id && !msg.content.startsWith('📝') && !!apiKey;
+
   // Translate a message
   const handleTranslateMessage = async (msgId: string, content: string) => {
     if (!apiKey || translatingId) return;
@@ -984,7 +998,9 @@ Generate questions I can ASK them:`;
                   if (!next.delete(msg.id)) next.add(msg.id);
                   return next;
                 }) : undefined}
-                title={msg.command === '/catch-up' && !expandedIds.has(msg.id) ? 'Click to see full' : undefined}
+                onMouseDown={canDoubleClickTranslate(msg) ? (e) => { if (e.detail > 1) e.preventDefault(); } : undefined}
+                onDoubleClick={canDoubleClickTranslate(msg) ? () => handleMessageDoubleClick(msg.id, msg.content) : undefined}
+                title={msg.command === '/catch-up' && !expandedIds.has(msg.id) ? 'Click to see full' : canDoubleClickTranslate(msg) ? t.doubleClickToTranslate : undefined}
               >
                 {streaming?.id === msg.id ? (
                   <StreamingText text={msg.content} streaming={!streaming.done} onDone={endStreaming} />
