@@ -116,6 +116,52 @@ export function HistoryDisplay({
   };
 
   // Fixed-positioned so the line menu escapes the scrolling list; flips up near the bottom.
+  const [contextMenu, setContextMenu] = useState<{ index: number; x: number; y: number } | null>(null);
+  useEffect(() => {
+    if (!contextMenu) return;
+    const close = () => setContextMenu(null);
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
+    window.addEventListener('mousedown', close);
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('blur', close);
+    containerRef.current?.addEventListener('scroll', close);
+    const container = containerRef.current;
+    return () => {
+      window.removeEventListener('mousedown', close);
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('blur', close);
+      container?.removeEventListener('scroll', close);
+    };
+  }, [contextMenu]);
+
+  const handleLineContextMenu = (e: React.MouseEvent, index: number) => {
+    if (!onAddCommandToChat) return;
+    e.preventDefault();
+    const x = Math.min(e.clientX, window.innerWidth - 150);
+    const y = Math.min(e.clientY, window.innerHeight - LINE_MENU_HEIGHT);
+    setContextMenu({ index, x, y });
+  };
+
+  const renderLineMenu = (i: number, onPick?: () => void) => {
+    const pick = (fn: () => void) => () => { fn(); onPick?.(); };
+    return (
+      <div className="flex flex-col py-1 text-xs rounded-md border border-gray-200 dark:border-[#30363D] bg-white dark:bg-[#161B22] shadow-lg">
+        <button className={lineMenuItem} onClick={pick(() => handleAskClick(i))} disabled={!apiKey}>
+          <HelpCircle size={13} />{t.clarify}
+        </button>
+        <button className={lineMenuItem} onClick={pick(() => handleAnswerClick(i))} disabled={!apiKey}>
+          <MessageSquare size={13} />{t.answer}
+        </button>
+        <button className={lineMenuItem} onClick={pick(() => handleTalkClick(i))} disabled={!apiKey}>
+          <Mic size={13} />{t.talk}
+        </button>
+        <button className={lineMenuItem} onClick={pick(() => handleTranslateClick(i))} disabled={!apiKey || translatingIndex === i}>
+          <Languages size={13} />{translatingIndex === i ? t.translating : (translations[i] ? t.hide : t.translate)}
+        </button>
+      </div>
+    );
+  };
+
   const handleLineMenuHover = (e: React.MouseEvent<HTMLElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     const right = window.innerWidth - r.right;
@@ -185,7 +231,7 @@ export function HistoryDisplay({
           <div className="text-gray-900 dark:text-white" style={{ fontSize: `${fontSize}px` }}>
             {lines.map((line, i) => {
               return (
-                <div key={i} className="flex items-start gap-1 py-2 border-b border-gray-200 dark:border-[#30363D] last:border-b-0">
+                <div key={i} onContextMenu={(e) => handleLineContextMenu(e, i)} className="flex items-start gap-1 py-2 border-b border-gray-200 dark:border-[#30363D] last:border-b-0">
                   <div className="flex-1 min-w-0 flex flex-col gap-2">
                     <div
                       className={`leading-relaxed ${apiKey ? 'cursor-pointer' : ''}`}
@@ -218,20 +264,7 @@ export function HistoryDisplay({
                         {translatingIndex === i ? <Loader2 size={14} className="animate-spin" /> : <MoreVertical size={14} />}
                       </button>
                       <div className="fixed z-30 pr-7 hidden group-hover/line:block group-focus-within/line:block" style={lineMenuPos}>
-                        <div className="flex flex-col py-1 text-xs rounded-md border border-gray-200 dark:border-[#30363D] bg-white dark:bg-[#161B22] shadow-lg">
-                          <button className={lineMenuItem} onClick={() => handleAskClick(i)} disabled={!apiKey}>
-                            <HelpCircle size={13} />{t.clarify}
-                          </button>
-                          <button className={lineMenuItem} onClick={() => handleAnswerClick(i)} disabled={!apiKey}>
-                            <MessageSquare size={13} />{t.answer}
-                          </button>
-                          <button className={lineMenuItem} onClick={() => handleTalkClick(i)} disabled={!apiKey}>
-                            <Mic size={13} />{t.talk}
-                          </button>
-                          <button className={lineMenuItem} onClick={() => handleTranslateClick(i)} disabled={!apiKey || translatingIndex === i}>
-                            <Languages size={13} />{translatingIndex === i ? t.translating : (translations[i] ? t.hide : t.translate)}
-                          </button>
-                        </div>
+                        {renderLineMenu(i)}
                       </div>
                     </div>
                   )}
@@ -241,6 +274,15 @@ export function HistoryDisplay({
           </div>
         ) : null}
       </div>
+      {contextMenu && (
+        <div
+          className="fixed z-50"
+          style={{ left: contextMenu.x, top: contextMenu.y }}
+          onMouseDown={(e) => e.stopPropagation()}
+        >
+          {renderLineMenu(contextMenu.index, () => setContextMenu(null))}
+        </div>
+      )}
       {awayFromBottom && (
         <button
           onClick={scrollToBottom}
