@@ -63,6 +63,7 @@ interface ChatSession {
   messages: ChatMessage[];
   summary: string;
   lastCompactedAt: number;
+  summarizedCount?: number;
 }
 
 const CATCH_UP_LINES = 12;
@@ -436,6 +437,7 @@ export function ChatPanel({ settings, sessionId, fontSize, t, externalCommand, o
   const chatFontSize = Math.max(fontSize - 2, 11);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [summary, setSummary] = useState<string>('');
+  const summarizedCountRef = useRef(0);
   const [inputText, setInputText] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isCompacting, setIsCompacting] = useState(false);
@@ -607,6 +609,7 @@ export function ChatPanel({ settings, sessionId, fontSize, t, externalCommand, o
         const session: ChatSession = JSON.parse(saved);
         setMessages(session.messages);
         setSummary(session.summary || '');
+        summarizedCountRef.current = session.summarizedCount ?? 0;
       }
     } catch (e) {
       console.error('Failed to load session:', e);
@@ -614,28 +617,33 @@ export function ChatPanel({ settings, sessionId, fontSize, t, externalCommand, o
   };
 
   const saveSession = (newMessages: ChatMessage[], newSummary: string) => {
+    if (newMessages.length === 0) summarizedCountRef.current = 0;
     setMessages(newMessages);
     setSummary(newSummary);
     const session: ChatSession = {
       messages: newMessages,
       summary: newSummary,
-      lastCompactedAt: Date.now()
+      lastCompactedAt: Date.now(),
+      summarizedCount: summarizedCountRef.current,
     };
     localStorage.setItem(`chat_session_${sessionId}`, JSON.stringify(session));
   };
 
+  // Folds older messages into the AI summary but keeps them all on screen; summarizedCount marks
+  // how many are already in the summary so they are not summarized twice.
   const compactIfNeeded = async (currentMessages: ChatMessage[], currentSummary: string): Promise<{ messages: ChatMessage[], summary: string }> => {
-    const totalText = currentMessages.map(m => m.content).join('') + currentSummary;
-    const tokens = estimateTokens(totalText);
+    const done = Math.min(summarizedCountRef.current, currentMessages.length);
+    const pending = currentMessages.slice(done);
+    const tokens = estimateTokens(pending.map(m => m.content).join('') + currentSummary);
 
-    if (tokens > TOKEN_THRESHOLD && currentMessages.length > COMPACT_KEEP_RECENT + 2) {
+    if (tokens > TOKEN_THRESHOLD && pending.length > COMPACT_KEEP_RECENT + 2) {
       setIsCompacting(true);
       try {
-        const toCompress = currentMessages.slice(0, -COMPACT_KEEP_RECENT);
-        const toKeep = currentMessages.slice(-COMPACT_KEEP_RECENT);
+        const toCompress = pending.slice(0, -COMPACT_KEEP_RECENT);
         // Pass old summary into the summarizer so it merges — don't prepend it (causes growth)
         const newSummaryText = await summarizeMessages(toCompress, apiKey, model, currentSummary || undefined);
-        return { messages: toKeep, summary: newSummaryText };
+        summarizedCountRef.current = currentMessages.length - COMPACT_KEEP_RECENT;
+        return { messages: currentMessages, summary: newSummaryText };
       } finally {
         setIsCompacting(false);
       }
@@ -956,12 +964,6 @@ Generate questions I can ASK them:`;
           setAwayFromBottom(el.scrollHeight - el.scrollTop - el.clientHeight > 80);
         }}
       >
-        {summary && messages.length > 0 && (
-          <div className="text-xs text-center text-gray-500 py-2 border-b border-dashed border-gray-200 dark:border-[#30363D]">
-            Earlier conversation summarized • {messages.length} recent
-          </div>
-        )}
-
         {messages.map((msg) => (
           <div key={msg.id} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             <div
