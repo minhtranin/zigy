@@ -2041,7 +2041,7 @@ async fn translate_start(
 
     {
         let old_tx = {
-            let mut trans_state = state.translation.lock().unwrap();
+            let mut trans_state = state.translation.lock().unwrap_or_else(|e| e.into_inner());
             trans_state.tx.take()
         };
         if let Some(tx) = old_tx {
@@ -2074,12 +2074,12 @@ async fn translate_start(
             let (tx, mut rx) = tokio::sync::mpsc::channel::<String>(32);
 
             let current_original = {
-                let trans_state = state.translation.lock().unwrap();
+                let trans_state = state.translation.lock().unwrap_or_else(|e| e.into_inner());
                 Arc::clone(&trans_state.current_original)
             };
 
             {
-                let mut trans_state = state.translation.lock().unwrap();
+                let mut trans_state = state.translation.lock().unwrap_or_else(|e| e.into_inner());
                 trans_state.tx = Some(tx);
             }
 
@@ -2176,17 +2176,12 @@ async fn translate_text(
     state: State<'_, Arc<AppState>>,
     text: String,
 ) -> Result<(), String> {
-    let tx = {
-        let trans_state = state.translation.lock().unwrap();
-        trans_state.tx.clone()
+    let (tx, current_original) = {
+        let trans_state = state.translation.lock().unwrap_or_else(|e| e.into_inner());
+        (trans_state.tx.clone(), Arc::clone(&trans_state.current_original))
     };
     if let Some(tx) = tx {
-        {
-            let trans_state = state.translation.lock().unwrap();
-            let current_original = &trans_state.current_original;
-            let mut guard = current_original.blocking_lock();
-            *guard = Some(text.clone());
-        }
+        *current_original.lock().await = Some(text.clone());
         tx.send(text).await.map_err(|e| e.to_string())
     } else {
         Err("Translation not started".to_string())
@@ -2197,7 +2192,7 @@ async fn translate_text(
 async fn translate_stop(
     state: State<'_, Arc<AppState>>,
 ) -> Result<(), String> {
-    let mut trans_state = state.translation.lock().unwrap();
+    let mut trans_state = state.translation.lock().unwrap_or_else(|e| e.into_inner());
     trans_state.tx = None;
     Ok(())
 }
