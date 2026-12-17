@@ -126,6 +126,7 @@ export interface Translations {
   contextSuggestions: string;
   whatToSayNext: string;
   missedThat: string;
+  doubleClickToTranslate: string;
   saySomething: string;
   suggestions: string;
   aiTools: string;
@@ -304,6 +305,7 @@ export const translations: Record<AppLanguage, Translations> = {
     contextSuggestions: 'Context suggestions',
     whatToSayNext: 'What to say next?',
     missedThat: 'I missed that',
+    doubleClickToTranslate: 'Double-click to translate',
     saySomething: 'Say something',
     suggestions: 'Suggestions',
     aiTools: 'AI tools',
@@ -508,6 +510,7 @@ export const translations: Record<AppLanguage, Translations> = {
     contextSuggestions: 'Gợi ý theo ngữ cảnh',
     whatToSayNext: 'Nói gì tiếp?',
     missedThat: 'Tôi nghe sót',
+    doubleClickToTranslate: 'Nhấp đúp để dịch',
     saySomething: 'Nói gì đây',
     suggestions: 'Gợi ý',
     aiTools: 'Công cụ AI',

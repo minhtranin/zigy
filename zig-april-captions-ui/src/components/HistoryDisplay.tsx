@@ -187,7 +187,13 @@ export function HistoryDisplay({
               return (
                 <div key={i} className="flex items-start gap-1 py-2 border-b border-gray-200 dark:border-[#30363D] last:border-b-0">
                   <div className="flex-1 min-w-0 flex flex-col gap-2">
-                    <div className="leading-relaxed" style={{ wordWrap: 'break-word', overflowWrap: 'anywhere' }}>
+                    <div
+                      className={`leading-relaxed ${apiKey ? 'cursor-pointer' : ''}`}
+                      style={{ wordWrap: 'break-word', overflowWrap: 'anywhere' }}
+                      onMouseDown={(e) => { if (e.detail > 1) e.preventDefault(); }}
+                      onDoubleClick={() => handleTranslateClick(i)}
+                      title={apiKey ? t.doubleClickToTranslate : undefined}
+                    >
                       {line}
                     </div>
                     {/* Auto-translation from Gemini Live WebSocket */}
